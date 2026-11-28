@@ -223,6 +223,7 @@ kbd{font-family:var(--f-data);font-size:11px;padding:1px 6px;border:1px solid va
 .who button{border:1px solid var(--line);background:var(--panel-2);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--muted)}
 .who button:hover{color:var(--fg);border-color:var(--cyan)}
 @media (max-width:560px){.brand span{display:none}.tb-link{padding:7px 8px;font-size:13px}.who .who-name{display:none}}
+@media (max-width:360px){.tb-home{display:none}}
 
 /* login */
 .login{min-height:calc(100svh - 60px);display:grid;place-items:center;padding:28px 16px 60px}
@@ -257,6 +258,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .cat{margin-top:30px}
   .cmp{grid-template-columns:1fr}
   .lamp{aspect-ratio:1.2}
+  .q-fig canvas{width:min(100%,250px)}
+  .q-prompt{font-size:17px}
 }
 @media (max-width:420px){.keypad{grid-template-columns:repeat(3,minmax(64px,1fr));width:100%}.opt{padding:12px}.seg button{padding:8px 10px}}
 
@@ -282,6 +285,27 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .nb-card{width:min(64vw,220px);aspect-ratio:1;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;font-family:var(--f-data);font-size:clamp(70px,22vw,120px);color:var(--cyan)}
 .nb-card.hit{border-color:var(--green)} .nb-card.miss{border-color:var(--red)}
 .big-act{width:min(100%,420px);padding:20px;font-size:18px;justify-content:center}
+
+.btn.on{filter:brightness(1.25);box-shadow:0 0 0 3px rgba(69,210,228,.35)}
+.corsi{position:relative;width:min(100%,420px);aspect-ratio:1;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.cblk{position:absolute;width:17%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:6px;border:1px solid #33475400;background:#22313b;padding:0;touch-action:manipulation;transition:background .08s}
+.cblk.lit{background:var(--amber);box-shadow:0 0 28px rgba(255,184,74,.6)}
+.cblk.tap{background:var(--cyan)}
+.cblk.bad{background:var(--red)}
+.srch{position:relative;width:min(100%,480px);aspect-ratio:4/5;background:#04110c;border:1px solid #123a2a;border-radius:6px;overflow:hidden}
+.srch button{position:absolute;transform:translate(-50%,-50%);font-family:var(--f-data);font-size:clamp(11px,3.3vw,15px);color:#c7f5dc;background:#082016;border:1px solid #1d5a40;border-radius:3px;padding:6px 4px;white-space:nowrap;touch-action:manipulation}
+.srch button.bad{background:#3a1717;border-color:var(--red)}
+.find{font-size:16px;text-align:center}
+.find b{font-family:var(--f-data);font-size:24px;color:var(--amber);letter-spacing:.06em;margin-left:6px}
+.atc-strip{width:min(100%,640px);background:#f1eee1;color:#1a1a1a;border-left:12px solid var(--cyan);border-radius:2px;padding:12px 16px;font-family:var(--f-data);font-size:clamp(14px,3.8vw,18px);line-height:1.5}
+.listen-ico{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:48px;color:var(--cyan)}
+.listen-ico.on{border-color:var(--cyan);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(69,210,228,.12)}}
+.opt4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,520px)}
+.opt4 button{height:64px;border:1px solid var(--line);background:var(--panel-2);border-radius:4px;font-family:var(--f-data);font-size:26px;display:grid;place-items:center;touch-action:manipulation}
+.opt4 button:disabled{opacity:.4}
+.opt4 button.right{border-color:var(--green);background:#123224}
+.opt4 button.wrong{border-color:var(--red);background:#3a1717}
 
 /* dashboard */
 .dash-head{display:grid;gap:6px;margin-bottom:18px}
@@ -402,7 +426,7 @@ async function pwHash(pw, salt) {
 const normName = s => s.trim().replace(/\s+/g, ' ');
 const nameId = s => normName(s).toLowerCase();
 const Auth = {
-  users() { return Raw.get('users') || {}; },
+  users() { const u = Raw.get('users'); return u && typeof u === 'object' ? Object.assign(Object.create(null), u) : Object.create(null); },
   exists(name) { return !!this.users()[nameId(name)]; },
   async enter(name, pw) {
     name = normName(name); const id = nameId(name);
@@ -1749,9 +1773,12 @@ function physQ(usedBank) {
   const p = pick(PHYS_GENS)();
   if (p.opts) return { prompt: p.q, options: p.opts, correct: p.correct, txt: true };
   const fmtN = v => (Number.isInteger(v) ? num(v) : String(v).replace('.', ',')) + ' ' + p.u;
-  const set = [p.a]; for (const x of shuffle(p.extra || [])) if (x > 0 && !set.includes(x) && set.length < 3) set.push(x);
-  const { arr } = numOptions(p.a); for (const x of arr) { if (set.length >= 4) break; if (!set.includes(x) && x > 0) set.push(x); }
-  const fin = shuffle(set); return { prompt: p.q, options: fin.map(fmtN), correct: fin.indexOf(p.a) };
+  const r2 = x => Math.round(x * 100) / 100; const a = r2(p.a);
+  const set = [a]; const add = x => { x = r2(x); if (x > 0 && !set.includes(x) && set.length < 4) set.push(x); };
+  shuffle(p.extra || []).slice(0, 2).forEach(add);
+  numOptions(p.a).arr.forEach(add);
+  const step = Number.isInteger(a) ? 1 : 0.5; for (let k = 1; set.length < 4; k++) add(a + k * step);
+  const fin = shuffle(set); return { prompt: p.q, options: fin.map(fmtN), correct: fin.indexOf(a) };
 }
 function runQuiz(gen, noteText) {
   return (stage, o, c, done) => {
@@ -1819,6 +1846,265 @@ function enQ(used) {
     const mc = uniqOpts(en, EN_VOCAB.filter((_, j) => j !== k).map(x => x[0])); return { prompt: `Как по-английски «${ru}»?`, options: mc.options, correct: mc.correct, txt: true };
   }
   const k = fresh(EN_GRAMMAR, 'g'); const [q, ...ops] = EN_GRAMMAR[k]; const arr = shuffle(ops); return { prompt: q, options: arr, correct: arr.indexOf(ops[0]), txt: true };
+}
+
+/* ===================================================================
+   23. Soft landing (one-button game)
+   =================================================================== */
+function runLanding(stage, o, c, done) {
+  const W = 400, H = 300, GROUND = 262, RW0 = 250, RW1 = 392, AIM = 290; const [cv, g] = makeCanvas(W, H);
+  const N = +o.n, hard = o.diff === 'hard'; let k = 0, thr = false; const scores = [], sinks = []; let flying = false;
+  const hud = makeHud([['n', 'Посадка'], ['last', 'Оценка'], ['avg', 'Средняя']]);
+  const fb = h('div', { class: 'fb' });
+  const btn = h('button', { class: 'btn primary big-act' }, 'Газ — держать ', h('kbd', {}, 'пробел'));
+  stage.append(hud, h('div', { class: 'cv-wrap' }, cv), btn, fb, h('p', { class: 'tip' }, 'Держите кнопку, поле или пробел — двигатель тянет вверх. Отпустили — самолёт снижается. Сядьте на полосу у белых знаков, с маленькой вертикальной скоростью.'));
+  const setT = v => { thr = v; btn.classList.toggle('on', v); };
+  for (const el of [btn, cv]) c.on(el, 'pointerdown', e => { e.preventDefault(); setT(true); });
+  ['pointerup', 'pointercancel'].forEach(ev => c.on(document, ev, () => setT(false)));
+  c.on(document, 'keydown', e => { if (e.code === 'Space') { e.preventDefault(); setT(true); } });
+  c.on(document, 'keyup', e => { if (e.code === 'Space') setT(false); });
+  function draw(x, y, vy, msgPt) {
+    g.fillStyle = '#071017'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#0d1a14'; g.fillRect(0, GROUND, W, H - GROUND);
+    g.fillStyle = '#2a3440'; g.fillRect(RW0, GROUND - 3, RW1 - RW0, 7);
+    g.fillStyle = '#e3ecf0'; for (let i = 0; i < 4; i++) g.fillRect(RW0 + 3 + i * 5, GROUND - 2, 3, 5);
+    g.fillRect(AIM - 8, GROUND - 2, 16, 5);
+    for (let xx = RW0 + 40; xx < RW1 - 10; xx += 22) g.fillRect(xx, GROUND, 9, 1.5);
+    g.strokeStyle = '#2c4655'; g.setLineDash([3, 6]); g.lineWidth = 1; g.beginPath(); g.moveTo(AIM, GROUND - 4); g.lineTo(0, GROUND - 4 - AIM * 0.42); g.stroke(); g.setLineDash([]);
+    if (x != null) {
+      g.save(); g.translate(x, y); g.rotate(clamp(Math.atan2(vy, 55) * 0.6, -0.35, 0.35));
+      g.fillStyle = '#45d2e4'; g.beginPath(); g.ellipse(0, 0, 18, 4.5, 0, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.moveTo(-14, -2); g.lineTo(-20, -11); g.lineTo(-15, -11); g.lineTo(-8, -2); g.fill();
+      g.fillStyle = '#2b8fa0'; g.fillRect(-5, -1, 12, 3);
+      if (thr) { g.fillStyle = '#ffb84a'; g.beginPath(); g.moveTo(-18, 0); g.lineTo(-26 - Math.random() * 6, 0); g.lineTo(-18, 2); g.fill(); }
+      g.restore();
+      g.font = '600 12px "B612 Mono", monospace'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      const fpm = Math.round(vy * 20 / 10) * 10; const alt = Math.max(0, Math.round((GROUND - 6 - y) * 6));
+      g.fillStyle = '#8fa3ad'; g.fillText('ВЫС', 10, 22); g.fillText('ВЕРТ', 10, 40);
+      g.fillStyle = '#e3ecf0'; g.fillText(`${alt} ft`, 52, 22);
+      g.fillStyle = vy > 45 ? '#ff5f5f' : vy > 25 ? '#ffb84a' : '#3fdc8e'; g.fillText(`${fpm > 0 ? '−' : '+'}${Math.abs(fpm)} ft/min`, 52, 40);
+    }
+    if (msgPt) { g.fillStyle = msgPt.col; g.beginPath(); g.arc(msgPt.x, GROUND, 5, 0, Math.PI * 2); g.fill(); }
+  }
+  function result(sc, text, good, pt) {
+    flying = false; scores.push(sc); hud.set('last', sc); hud.set('avg', Math.round(mean(scores)));
+    say(fb, text, good); draw(null, 0, 0, pt); c.timeout(fly, 1700);
+  }
+  function fly() {
+    if (k >= N) return finish();
+    k++; hud.set('n', `${k}/${N}`); fb.textContent = '';
+    let x = 18, y = rnd(55, 120), vy = rnd(0, 12), last = null, t = 0; const vx = rnd(48, 60); const wind = mkDist(hard ? 30 : 15);
+    flying = true;
+    c.raf(ts => {
+      if (!flying) return false;
+      if (last == null) last = ts; const dt = Math.min(0.05, (ts - last) / 1000); last = ts; t += dt;
+      vy += (34 - (thr ? 72 : 0) + wind(t)) * dt; vy = clamp(vy, -70, 130);
+      y += vy * dt; x += vx * dt; if (y < 16) { y = 16; vy = Math.max(vy, 0); }
+      draw(x, y, vy);
+      if (y >= GROUND - 7) {
+        if (x < RW0) return result(0, 'Недолёт: коснулись земли до полосы', false, { x, col: '#ff5f5f' }), false;
+        sinks.push(vy * 20);
+        const fpm = Math.round(vy * 20 / 10) * 10;
+        if (vy > 50) return result(0, `Грубая посадка: ${fpm} ft/min`, false, { x, col: '#ff5f5f' }), false;
+        const s = clamp(100 - (vy - 12) * (100 / 38), 0, 100), p = clamp(100 - Math.abs(x - AIM) * 1.1, 0, 100);
+        const sc = Math.round(0.6 * s + 0.4 * p);
+        const word = vy <= 15 ? 'Мягко' : vy <= 30 ? 'Нормально' : 'Жёстко';
+        return result(sc, `${word}: ${fpm} ft/min, ${Math.round(Math.abs(x - AIM) * 6)} ft от знаков. Оценка ${sc}`, sc >= 60, { x, col: sc >= 60 ? '#3fdc8e' : '#ffb84a' }), false;
+      }
+      if (x > RW1) return result(0, 'Перелёт: не успели сесть на полосу', false, null), false;
+    });
+  }
+  function finish() {
+    done({ score: mean(scores), lines: [['Посадок', N], ['Средняя оценка', Math.round(mean(scores))], ['Лучшая', Math.max(...scores)], ['Неудачных (0)', scores.filter(s => s === 0).length], ['Средняя верт. скорость', sinks.length ? Math.round(mean(sinks) / 10) * 10 + ' ft/min' : '—']],
+      note: 'Держите самолёт на пунктирной глиссаде короткими нажатиями, а не одним длинным. Перед самой землёй чуть добавьте газ — вертикальная скорость упадёт, и посадка будет мягкой.' });
+  }
+  draw(null); c.timeout(fly, 400);
+}
+
+/* ===================================================================
+   24. Light panel (Corsi block span)
+   =================================================================== */
+const CORSI_POS = [[18, 20], [52, 12], [84, 24], [30, 48], [66, 46], [12, 78], [44, 82], [76, 70], [90, 90]];
+function runCorsi(stage, o, c, done) {
+  const back = o.dir === 'back';
+  let len = back ? 2 : 3, fails = 0, best = 0, trials = 0, seq = [], pos = 0, input = false;
+  const hud = makeHud([['len', 'Длина'], ['best', 'Лучшее'], ['try', 'Попытка']]);
+  const panel = h('div', { class: 'corsi' }); const fb = h('div', { class: 'fb' }); const lbl = h('div', { class: 'round-label' });
+  const blocks = CORSI_POS.map(([x, y], i) => { const b = h('button', { class: 'cblk', style: { left: x + '%', top: y + '%' }, 'aria-label': 'Огонь ' + (i + 1) }); b.addEventListener('pointerdown', e => { e.preventDefault(); tap(i); }); panel.append(b); return b; });
+  stage.append(hud, lbl, panel, fb); hud.set('best', '—');
+  function present() {
+    trials++; input = false; hud.set('len', len); hud.set('try', fails ? '2-я' : '1-я'); lbl.textContent = 'СМОТРИТЕ'; fb.textContent = '';
+    seq = shuffle(range(0, 8)).slice(0, len);
+    let i = 0;
+    const step = () => {
+      if (i >= seq.length) { c.timeout(() => { input = true; pos = 0; lbl.textContent = back ? 'ПОВТОРИТЕ В ОБРАТНОМ ПОРЯДКЕ' : 'ПОВТОРИТЕ В ТОМ ЖЕ ПОРЯДКЕ'; }, 200); return; }
+      const b = blocks[seq[i]]; b.classList.add('lit'); i++;
+      c.timeout(() => { b.classList.remove('lit'); c.timeout(step, 260); }, 650);
+    };
+    c.timeout(step, 600);
+  }
+  function tap(i) {
+    if (!input) return;
+    const exp = back ? seq[seq.length - 1 - pos] : seq[pos];
+    const b = blocks[i];
+    if (i === exp) {
+      b.classList.add('tap'); c.timeout(() => b.classList.remove('tap'), 180); pos++;
+      if (pos >= seq.length) { input = false; best = Math.max(best, len); hud.set('best', best); say(fb, 'Верно', true); fails = 0; len++; if (len > 9) return c.timeout(finish, 800); c.timeout(present, 1100); }
+    } else {
+      input = false; b.classList.add('bad'); c.timeout(() => b.classList.remove('bad'), 500); fails++;
+      say(fb, 'Ошибка в порядке', false);
+      if (fails >= 2) return c.timeout(finish, 1200);
+      c.timeout(present, 1300);
+    }
+  }
+  function finish() {
+    done({ score: best, lines: [['Максимальная длина', best ? best + ' огней' : '—'], ['Порядок', back ? 'обратный' : 'прямой'], ['Всего попыток', trials]],
+      note: 'Это пространственная память — как запомнить порядок переключателей на панели. Норма для прямого порядка — 5–7 огней. Помогает мысленно «рисовать» путь между огнями.' });
+  }
+  present();
+}
+
+/* ===================================================================
+   25. Callsign search
+   =================================================================== */
+function runSearch(stage, o, c, done) {
+  const COUNT = +o.count, rows = COUNT / 4; let ok = 0, bad = 0, tq = 0; const rts = [];
+  const hud = makeHud([['left', 'Осталось'], ['ok', 'Найдено'], ['bad', 'Ошибки']]);
+  const find = h('div', { class: 'find' }); const box = h('div', { class: 'srch', style: { aspectRatio: rows > 4 ? '4/5' : '1' } });
+  stage.append(hud, find, box); hud.set('ok', 0); hud.set('bad', 0);
+  const PREF = ['KZR', 'AFL', 'THY', 'UAE', 'DLH', 'QTR', 'SVR', 'AZV'];
+  function round() {
+    box.innerHTML = '';
+    const pref = pick(PREF); let dg; do { dg = String(rnd(102, 987)); } while (new Set(dg).size < 3);
+    const target = pref + dg; const set = new Set([target]); let guard = 0;
+    while (set.size < COUNT && guard++ < 500) {
+      const r = Math.random(); let s;
+      if (r < 0.55) s = pref + mutateDigits(dg, 0, false);
+      else if (r < 0.8) s = pick(PREF.filter(p => p !== pref)) + dg;
+      else s = pick(PREF) + rnd(100, 999);
+      if (s.length === 6) set.add(s);
+    }
+    find.innerHTML = ''; find.append('Найдите', h('b', {}, target));
+    const cells = shuffle(range(0, COUNT - 1));
+    [...set].forEach((s, i) => {
+      const k = cells[i], cx = k % 4, cy = Math.floor(k / 4);
+      const b = h('button', { style: { left: (13.5 + cx * 24.33 + (Math.random() * 3 - 1.5)) + '%', top: ((cy + 0.5) * 100 / rows + (Math.random() * 6 - 3)) + '%' } }, s);
+      b.addEventListener('click', () => { if (s === target) { ok++; rts.push(performance.now() - tq); hud.set('ok', ok); round(); } else { bad++; hud.set('bad', bad); b.classList.add('bad'); } });
+      box.append(b);
+    });
+    tq = performance.now();
+  }
+  timedLoop(c, hud, +o.time, () => done({ score: ok - bad, lines: [['Найдено', ok], ['Ошибки', bad], ['Среднее время поиска', rts.length ? (mean(rts) / 1000).toFixed(1) + ' с' : '—']],
+    note: 'Похожие позывные — частая причина ошибок в радиообмене. Сначала ищите по цифрам, потом проверяйте буквы — и не нажимайте, пока не сверили все шесть знаков.' }));
+  round();
+}
+
+/* ===================================================================
+   26. PASAT-style chain addition
+   =================================================================== */
+function runPasat(stage, o, c, done) {
+  const N = 31, step = +o.speed; const seq = []; for (let i = 0; i < N; i++) seq.push(rnd(1, 9));
+  let i = -1, answered = true, ok = 0, bad = 0, miss = 0, correct = 0;
+  const hud = makeHud([['n', 'Цифра'], ['ok', 'Верно'], ['bad', 'Ошибки']]);
+  const card = h('div', { class: 'nb-card' }); const fb = h('div', { class: 'fb' });
+  const btns = range(0, 3).map(j => { const b = h('button', {}); b.addEventListener('click', () => answer(j)); return b; });
+  stage.append(hud, h('div', { class: 'round-label' }, 'СЛОЖИТЕ НОВУЮ ЦИФРУ С ПРЕДЫДУЩЕЙ'), card, h('div', { class: 'opt4' }, btns), fb);
+  hud.set('ok', 0); hud.set('bad', 0);
+  function show() {
+    if (i >= 1 && !answered) { miss++; say(fb, `Не успели: было ${correct}`, false); }
+    i++; if (i >= N) return finish();
+    hud.set('n', `${i + 1}/${N}`); card.className = 'nb-card'; card.textContent = seq[i];
+    c.timeout(() => { card.textContent = ''; }, Math.min(1000, step - 300));
+    if (i === 0) { btns.forEach(b => { b.textContent = '—'; b.disabled = true; }); answered = true; say(fb, 'Запомните первую цифру', true); }
+    else {
+      correct = seq[i] + seq[i - 1]; const cands = [correct + 1, correct - 1, correct + 2, correct - 2];
+      if (i >= 2) cands.unshift(seq[i] + seq[i - 2], seq[i - 1] + seq[i - 2] + seq[i]);
+      const set = [correct]; for (const x of cands) { if (set.length >= 4) break; if (x >= 2 && !set.includes(x)) set.push(x); }
+      const arr = shuffle(set);
+      btns.forEach((b, j) => { b.disabled = false; b.className = ''; b.dataset.v = arr[j]; b.textContent = arr[j]; });
+      answered = false;
+    }
+    c.timeout(show, step);
+  }
+  function answer(j) {
+    if (answered) return; answered = true;
+    const v = +btns[j].dataset.v;
+    btns.forEach(b => { b.disabled = true; if (+b.dataset.v === correct) b.classList.add('right'); });
+    if (v === correct) { ok++; say(fb, 'Верно', true); } else { bad++; btns[j].classList.add('wrong'); say(fb, `Ошибка: ${seq[i - 1]} + ${seq[i]} = ${correct}`, false); }
+    hud.set('ok', ok); hud.set('bad', bad);
+  }
+  c.on(document, 'keydown', e => { const m = /^(?:Digit|Numpad)([1-4])$/.exec(e.code); if (m && !e.repeat) { e.preventDefault(); answer(+m[1] - 1); } });
+  function finish() {
+    done({ score: ok / (N - 1) * 100, lines: [['Верно', `${ok} из ${N - 1}`], ['Ошибки', bad], ['Не успели', miss], ['Темп', (step / 1000).toFixed(1) + ' с на цифру']],
+      note: 'Главная ловушка — прибавлять к своему прошлому ответу, а не к прошлой цифре. Держите в голове только последнюю цифру, ответ сразу «отпускайте».' });
+  }
+  c.timeout(show, 400);
+}
+
+/* ===================================================================
+   27. ATC listening (speech synthesis)
+   =================================================================== */
+const SAYD = { 0: 'zero', 1: 'one', 2: 'two', 3: 'tree', 4: 'four', 5: 'fife', 6: 'six', 7: 'seven', 8: 'eight', 9: 'niner', '.': 'decimal' };
+const spellN = s => s.replace(/[^0-9.]/g, '').split('').map(ch => SAYD[ch]).join(' ');
+const ATC_ITEMS = {
+  fl: v => { const up = Math.random() < 0.5; return { say: `${up ? 'climb' : 'descend'} flight level ${spellN(v)}`, show: `${up ? 'CLIMB' : 'DESCEND'} ${v}` }; },
+  hdg: v => { const l = Math.random() < 0.5; return { say: `turn ${l ? 'left' : 'right'} heading ${spellN(v)}`, show: `TURN ${l ? 'LEFT' : 'RIGHT'} HEADING ${v}` }; },
+  spd: v => ({ say: `reduce speed ${spellN(v)} knots`, show: `REDUCE SPEED ${v.toUpperCase()}` }),
+  frq: v => { const u = pick(['Astana Control', 'Almaty Approach', 'Almaty Radar']); return { say: `contact ${u} ${spellN(v)}`, show: `CONTACT ${u.toUpperCase()} ${v}` }; },
+  sqk: v => ({ say: `squawk ${spellN(v)}`, show: `SQUAWK ${v}` }),
+  qnh: v => ({ say: `Q N H ${spellN(v)}`, show: `QNH ${v}` }),
+};
+function runListen(stage, o, c, done) {
+  const ROUNDS = +o.rounds; let round = 0, right = 0, asked = 0;
+  const hasTTS = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+  c.offs.push(() => { try { speechSynthesis.cancel(); } catch (e) {} });
+  const voice = () => { try { const vs = speechSynthesis.getVoices(); return vs.find(v => /^en[-_](GB|IE)/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null; } catch (e) { return null; } };
+  if (hasTTS) try { speechSynthesis.getVoices(); } catch (e) {}
+  const hud = makeHud([['r', 'Сообщение'], ['ok', 'Верно']]); const body = h('div', { style: { display: 'grid', gap: '14px', justifyItems: 'center', width: '100%' } });
+  stage.append(hud, body); hud.set('ok', 0);
+  function prepare() {
+    round++; hud.set('r', `${round}/${ROUNDS}`); body.innerHTML = '';
+    const keys = shuffle(Object.keys(ATC_ITEMS)).slice(0, +o.items);
+    const cs = String(rnd(101, 989)); const parts = [], shows = [], vals = {};
+    MEM_FIELDS.filter(f => keys.includes(f.k)).forEach(f => { const v = f.gen(); vals[f.k] = v; const p = ATC_ITEMS[f.k](v); parts.push(p.say); shows.push(p.show); });
+    const text = `Astanaline ${spellN(cs)}, ${parts.join(', ')}.`;
+    const shown = `ASTANALINE ${cs}, ${shows.join(', ')}`;
+    const ico = h('div', { class: 'listen-ico', 'aria-hidden': 'true' }, '🎧');
+    const playBtn = h('button', { class: 'btn primary big-act' }, '▶ Прослушать сообщение');
+    body.append(h('div', { class: 'round-label' }, `СООБЩЕНИЕ ${round} ИЗ ${ROUNDS} · ПОЗЫВНОЙ ASTANALINE ${cs}`), ico, playBtn,
+      h('p', { class: 'tip', style: { display: 'block' } }, hasTTS ? 'Сообщение звучит один раз. Включите звук.' : 'Ваш браузер не умеет озвучивать текст — сообщение покажется на 6 секунд.'));
+    playBtn.addEventListener('click', () => {
+      playBtn.disabled = true; playBtn.textContent = 'Слушайте…'; ico.classList.add('on');
+      let fired = false; const after = () => { if (fired) return; fired = true; ico.classList.remove('on'); questions(keys, vals, shown); };
+      if (hasTTS) {
+        try {
+          speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; const vv = voice(); if (vv) u.voice = vv; u.rate = +o.rate;
+          u.onend = () => c.timeout(after, 300); u.onerror = () => c.timeout(after, 300); speechSynthesis.speak(u);
+          c.timeout(after, 2500 + text.length * 110 / +o.rate);
+        } catch (e) { after(); }
+      } else { body.append(h('div', { class: 'atc-strip' }, shown)); c.timeout(after, 6000); }
+    });
+  }
+  function questions(keys, vals, shown) {
+    body.innerHTML = ''; const box = h('div', { class: 'qbox' }); body.append(box);
+    const qs = shuffle(keys).slice(0, 2); let i = 0;
+    const next = () => {
+      if (i >= qs.length) return review(shown);
+      const key = qs[i++]; const f = MEM_FIELDS.find(x => x.k === key); const v = vals[f.k]; const mc = uniqOpts(v, memDistractors(f, v));
+      askMC(box, c, { num: `ВОПРОС ${i} / ${qs.length}`, prompt: f.k === 'fl' ? 'Какой эшелон назначен?' : f.k === 'frq' ? 'На какую частоту перейти?' : f.q, options: mc.options, correct: mc.correct, time: 15 }, ok => { asked++; if (ok) right++; hud.set('ok', right); next(); });
+    };
+    next();
+  }
+  function review(shown) {
+    body.innerHTML = '';
+    body.append(h('div', { class: 'round-label' }, 'ЧТО ПРОЗВУЧАЛО'), h('div', { class: 'atc-strip' }, shown),
+      h('button', { class: 'btn primary big-act', onclick: () => (round >= ROUNDS ? finish() : prepare()) }, round >= ROUNDS ? 'Показать итог' : 'Следующее сообщение'));
+  }
+  function finish() {
+    done({ score: asked ? right / asked * 100 : 0, lines: [['Верно', `${right} из ${asked}`], ['Сообщений', ROUNDS], ['Указаний в сообщении', o.items], ['Скорость речи', o.rate === '1' ? 'обычная' : o.rate > 1 ? 'быстрая' : 'медленная']],
+      note: 'Цифры по радио произносят по одной: 9 — «niner», 3 — «tree», 5 — «fife». Записывайте ключевые цифры сразу, пока слушаете, — на настоящем тесте и в кабине так и делают.' });
+  }
+  prepare();
 }
 
 /* ===================================================================
@@ -2043,6 +2329,49 @@ const TESTS = [
       { k: 'time', label: 'Время на вопрос', opts: [['10', '10 с'], ['20', '20 с']], def: '20' },
     ],
     variant: o => `${o.n}|${o.time}`, run: runQuiz(enQ, 'ROGER — только «принял», WILCO — «принял и выполню». Коды: 7500 — угон, 7600 — нет связи, 7700 — авария.') },
+  { id: 'search', cat: 'att', title: 'Найди позывной', like: 'визуальный поиск', mins: 1, unit: 'очк', better: 'high',
+    short: 'На экране радара 12–20 похожих позывных. Найдите нужный как можно быстрее.',
+    intro: `<p>Сверху — позывной, который нужно найти. На экране радара много похожих: те же буквы с другими цифрами, те же цифры с другой авиакомпанией. Нажмите нужный — сразу появится следующий.</p>
+      <p>Очки = найдено − ошибки.</p>`,
+    settings: [
+      { k: 'count', label: 'Позывных на экране', opts: [['12', '12'], ['16', '16'], ['20', '20']], def: '16' },
+      { k: 'time', label: 'Время', opts: [['60', '60 с'], ['90', '90 с']], def: '60' },
+    ],
+    variant: o => `${o.count}|${o.time}`, run: runSearch },
+  { id: 'corsi', cat: 'mem', title: 'Панель огней', like: 'блоки Корси, пространственная память', mins: 3, unit: 'огн', better: 'high',
+    short: 'Огни на панели загораются по очереди. Повторите последовательность касаниями.',
+    intro: `<p>На панели девять огней. Они загораются по одному в определённом порядке. Затем коснитесь их <b>в том же порядке</b> (или в обратном, если выбран этот режим).</p>
+      <p>Каждый верный ответ удлиняет последовательность на один огонь. Две ошибки подряд — конец.</p>`,
+    settings: [{ k: 'dir', label: 'Порядок', opts: [['fwd', 'Прямой'], ['back', 'Обратный (сложнее)']], def: 'fwd' }],
+    variant: o => o.dir, run: runCorsi },
+  { id: 'pasat', cat: 'mem', title: 'Цепочка сумм', like: 'PASAT, счёт + память', mins: 2, unit: '%', better: 'high',
+    short: 'Цифры идут одна за другой. Каждый раз складывайте новую цифру с предыдущей.',
+    intro: `<p>Цифры появляются по одной. Начиная со второй, выберите <b>сумму новой цифры и предыдущей</b>. Пример: 3, 5 → 8; затем 2 → 7 (5 + 2, а не 8 + 2).</p>
+      <p>Цифра видна около секунды, отвечать нужно до появления следующей. Всего 31 цифра.</p>`,
+    keys: 'Клавиши 1–4',
+    settings: [{ k: 'speed', label: 'Темп', opts: [['3200', 'Медленно — 3,2 с'], ['2600', 'Обычно — 2,6 с'], ['2000', 'Быстро — 2 с']], def: '2600' }],
+    variant: o => o.speed, run: runPasat },
+  { id: 'landing', cat: 'psy', title: 'Мягкая посадка', like: 'игра, одна кнопка', mins: 2, unit: 'балл', better: 'high',
+    short: 'Удерживайте газ, чтобы сесть на полосу у знаков с маленькой вертикальной скоростью.',
+    intro: `<p>Самолёт заходит на посадку. <b>Держите</b> кнопку «Газ», поле или пробел — двигатель тянет вверх. Отпустили — самолёт снижается. Ветер слегка болтает самолёт.</p>
+      <p>Нужно коснуться полосы около белых знаков и с вертикальной скоростью поменьше: до 300 ft/min — мягко. Недолёт, перелёт и удар больше 1000 ft/min — 0 баллов.</p>`,
+    keys: 'Пробел (держать) или касание',
+    settings: [
+      { k: 'n', label: 'Посадок', opts: [['5', '5'], ['8', '8']], def: '5' },
+      { k: 'diff', label: 'Ветер', opts: [['calm', 'Слабый'], ['hard', 'Порывистый']], def: 'calm' },
+    ],
+    variant: o => `${o.n}|${o.diff}`, run: runLanding },
+  { id: 'listen', cat: 'know', title: 'Радиообмен на слух', like: 'английский, указания диспетчера', mins: 4, unit: '%', better: 'high',
+    short: 'Диспетчер голосом даёт указания по-английски: эшелон, курс, частота, squawk. Ответьте, что услышали.',
+    intro: `<p>Нажмите «Прослушать» — голос диспетчера по-английски передаст указания вашему борту <b>Astanaline</b>: эшелон, курс, скорость, частоту, код ответчика или QNH. Сообщение звучит <b>один раз</b>.</p>
+      <p>Затем два вопроса о том, что прозвучало. После ответов покажем текст сообщения. Включите звук; лучше в наушниках.</p>`,
+    keys: 'Ответы: клавиши 1–4',
+    settings: [
+      { k: 'items', label: 'Указаний в сообщении', opts: [['2', '2'], ['3', '3'], ['4', '4 (сложно)']], def: '3' },
+      { k: 'rate', label: 'Скорость речи', opts: [['0.85', 'Медленная'], ['1', 'Обычная'], ['1.15', 'Быстрая']], def: '1' },
+      { k: 'rounds', label: 'Сообщений', opts: [['5', '5'], ['8', '8']], def: '5' },
+    ],
+    variant: o => `${o.items}|${o.rate}|${o.rounds}`, run: runListen },
 ];
 const vlabel = (t, o) => (t.settings || []).filter(s => !s.check).map(s => { const x = s.opts.find(p => p[0] === o[s.k]); return x ? x[1] : ''; }).filter(Boolean).join(' · ');
 
@@ -2056,7 +2385,7 @@ let cur = null;
 function shell(active) {
   root.innerHTML = '';
   const nav = USER ? h('nav', { class: 'tb-nav' },
-    h('a', { class: 'tb-link', href: '#', 'aria-current': active === 'home' ? 'page' : null }, 'Упражнения'),
+    h('a', { class: 'tb-link tb-home', href: '#', 'aria-current': active === 'home' ? 'page' : null }, 'Упражнения'),
     h('a', { class: 'tb-link', href: '#stats', 'aria-current': active === 'stats' ? 'page' : null }, 'Мои результаты'),
     h('div', { class: 'who' }, h('b', { class: 'who-name', title: USER.name }, USER.name), h('button', { onclick: () => { Auth.logout(); location.hash = ''; route(); } }, 'Выйти'))) : null;
   root.append(h('div', { class: 'topbar' }, h('div', { class: 'topbar-in' }, h('a', { class: 'brand', href: '#' }, h('b', {}, '✈'), h('span', {}, ' ПИЛОТ·ТРЕНАЖЁР')), nav)));
