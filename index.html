@@ -1,0 +1,2383 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Тренажёр отбора пилотов</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Тренажёр для подготовки к психологическому и компьютерному отбору пилотов ab initio: таблицы Горбова и Шульте, память, реакция, слалом, многозадачность, счёт, ориентация.">
+<meta name="theme-color" content="#0a1016">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Пилот-тренажёр">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: glass-cockpit panels on a night-flight ground; paper sheets only where the real test is on paper */
+:root{
+  --bg:#0a1016; --panel:#111a21; --panel-2:#17232c; --line:#243440; --fg:#e3ecf0; --muted:#8fa3ad;
+  --cyan:#45d2e4; --green:#3fdc8e; --amber:#ffb84a; --magenta:#e366d8; --red:#ff5f5f;
+  --paper:#f4f2ea; --paper-line:#d6d0bf; --ink-r:#c92626; --ink-b:#1c55c2; --ink-k:#1a1a1a;
+  --f-head:'IBM Plex Sans Condensed','Arial Narrow',Arial,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-data:'B612 Mono','IBM Plex Mono',ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5}
+h1,h2,h3{font-family:var(--f-head);text-wrap:balance;margin:0;letter-spacing:.005em}
+a{color:var(--cyan)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+kbd{font-family:var(--f-data);font-size:11px;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;color:var(--muted);background:var(--bg)}
+.wrap{max-width:1060px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.eyebrow{font-family:var(--f-data);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+
+/* home */
+.hero{display:grid;gap:14px;padding-bottom:8px}
+.hero h1{font-size:clamp(32px,6.4vw,56px);font-weight:700;line-height:1.02}
+.hero p{max-width:62ch;color:var(--muted);margin:0;font-size:16px}
+.hero-stats{display:flex;flex-wrap:wrap;gap:8px 28px;font-family:var(--f-data);font-size:13px;color:var(--muted);margin-top:6px}
+.hero-stats b{color:var(--green);font-weight:700;font-size:15px}
+.cat{margin-top:40px}
+.cat-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px}
+.cat-head h2{font-size:22px}
+.cat-head span{color:var(--muted);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:8px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:4px;color:inherit;text-decoration:none;min-width:0;transition:border-color .15s}
+.card:hover,.card:focus-visible{border-color:var(--cyan)}
+.card h3{font-size:19px;font-weight:600}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.chip{font-family:var(--f-data);font-size:11px;padding:2px 7px;border:1px solid var(--line);border-radius:3px;color:var(--amber);align-self:flex-start;letter-spacing:.03em}
+.meta{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--f-data);font-size:12px;color:var(--muted);padding-top:10px;border-top:1px dashed var(--line);min-height:38px}
+.meta b{color:var(--green);font-weight:700}
+.spark{flex:none}
+.info{margin-top:48px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+@media (max-width:760px){.info{grid-template-columns:1fr}}
+.info .panel h2{font-size:21px;margin-bottom:10px}
+.info ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.info li{max-width:65ch}
+.info .src{font-size:13px;color:var(--muted);margin-top:12px}
+.foot{margin-top:28px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--muted);font-size:13px}
+
+/* shared */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:20px}
+.btn{border:1px solid var(--line);background:var(--panel-2);padding:10px 16px;border-radius:4px;font-weight:600;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--fg)}
+.btn:hover{border-color:var(--cyan)}
+.btn.primary{background:var(--cyan);color:#03171c;border-color:var(--cyan)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.big{padding:13px 30px;font-size:16px}
+.btn.warn{color:var(--red)}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* test page */
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+.back:hover{color:var(--cyan)}
+.test-head{margin:14px 0 18px;display:grid;gap:4px}
+.test-head h1{font-size:clamp(26px,5vw,40px);font-weight:700}
+.howto{max-width:68ch}
+.howto p{margin:0 0 10px}
+.howto ul{padding-left:20px;margin:0 0 10px}
+.howto b{color:var(--fg)}
+.settings{display:grid;gap:14px;margin:18px 0;padding-top:16px;border-top:1px solid var(--line)}
+.set-label{font-family:var(--f-data);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--panel-2);padding:7px 12px;border-radius:3px;font-size:14px}
+.seg button[aria-pressed="true"]{border-color:var(--cyan);color:var(--cyan);background:#0f2a31}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--cyan)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.keys-note{color:var(--muted);font-size:13px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px;min-height:340px}
+.count{font-family:var(--f-data);font-size:110px;color:var(--cyan);margin:auto;line-height:1}
+.hud{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:center;width:100%;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:4px}
+.hud-i{display:flex;flex-direction:column;align-items:center;min-width:64px}
+.hud-i span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.hud-i b{font-family:var(--f-data);font-size:18px;color:var(--green);font-variant-numeric:tabular-nums}
+.tip{color:var(--muted);font-size:13px;margin:0;text-align:center;max-width:60ch}
+.stop-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/* paper tables */
+.paper{background:var(--paper);border-radius:2px;box-shadow:0 0 0 1px #000,0 10px 30px rgba(0,0,0,.45)}
+.grid-wrap{position:relative;width:min(100%,560px)}
+.grid7{display:grid;grid-template-columns:repeat(7,1fr);width:100%;aspect-ratio:1;font-size:clamp(15px,4vw,25px)}
+.gridS{display:grid;width:100%;aspect-ratio:1;font-size:clamp(17px,5vw,30px)}
+.cell{border:1px solid var(--paper-line);background:transparent;font-family:var(--f-data);font-weight:700;display:flex;align-items:center;justify-content:center;padding:0;min-width:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;line-height:1}
+.ink-r{color:var(--ink-r)} .ink-b{color:var(--ink-b)} .ink-k{color:var(--ink-k)}
+.cell.ok{animation:okf .35s ease-out}
+.cell.bad{animation:badf .5s ease-out}
+@keyframes okf{from{background:#bde8cc}to{background:transparent}}
+@keyframes badf{from{background:#f2b3b3}to{background:transparent}}
+.focus-dot{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--ink-r);pointer-events:none}
+.target-line{font-size:16px;text-align:center}
+.target-line b{font-family:var(--f-data);font-size:22px;color:var(--amber);padding:0 4px}
+.bgrid{display:grid;grid-template-columns:repeat(12,1fr);width:min(100%,640px);padding:6px}
+.bl{border:none;background:transparent;font-family:'IBM Plex Mono',var(--f-data);font-weight:600;font-size:clamp(14px,3.6vw,21px);aspect-ratio:1;padding:0;color:var(--ink-k);border-radius:2px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.bl.marked{color:var(--ink-r);text-decoration:line-through;text-decoration-thickness:2px;background:#e6dfcc}
+
+/* multiple choice */
+.qbox{width:min(100%,700px);display:flex;flex-direction:column;gap:14px}
+.q-num{font-family:var(--f-data);font-size:12px;color:var(--muted);letter-spacing:.1em}
+.q-prompt{font-size:18px;font-weight:500;text-wrap:pretty}
+.q-fig{display:flex;justify-content:center}
+.q-fig canvas{width:min(100%,300px);height:auto;border-radius:4px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;background:var(--panel-2);border:1px solid var(--line);border-radius:4px;font-family:var(--f-data);font-size:17px;min-width:0}
+.opt.txt{font-family:var(--f-body);font-size:15px}
+.opt:hover:not(:disabled){border-color:var(--cyan)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--green);background:#123224}
+.opt.wrong{border-color:var(--red);background:#3a1717}
+.opts.visual{grid-template-columns:repeat(4,1fr)}
+.opts.visual .opt{flex-direction:column;padding:8px}
+.opt canvas{width:100%;max-width:150px;height:auto}
+@media (max-width:560px){.opts{grid-template-columns:1fr}.opts.visual{grid-template-columns:1fr 1fr}}
+.tbar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;width:100%}
+.tbar i{display:block;height:100%;background:var(--amber);transform-origin:left center;transform:scaleX(1)}
+
+/* memory */
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));width:min(100%,760px);background:#f1eee1;color:#1a1a1a;border-radius:2px;border-left:12px solid var(--amber);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.strip div{padding:10px 14px;border-right:1px solid #cfc8b2;border-bottom:1px solid #cfc8b2;display:grid;gap:2px}
+.strip span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#6b6450;font-family:var(--f-body)}
+.strip b{font-family:var(--f-data);font-size:22px}
+.round-label{font-family:var(--f-data);color:var(--muted);font-size:13px;letter-spacing:.08em}
+.noise{font-family:var(--f-data);font-size:32px;color:var(--fg)}
+.tf-btns{display:flex;gap:10px}
+.digit-disp{font-family:var(--f-data);font-size:min(120px,28vw);color:var(--cyan);height:160px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.digit-in{font-family:var(--f-data);font-size:32px;letter-spacing:.18em;min-height:52px;border-bottom:2px solid var(--line);min-width:240px;max-width:100%;text-align:center;color:var(--fg);overflow-wrap:anywhere}
+.keypad{display:grid;grid-template-columns:repeat(3,72px);gap:8px}
+.keypad button{height:54px;border:1px solid var(--line);background:var(--panel-2);border-radius:4px;font-family:var(--f-data);font-size:22px}
+.keypad button.ok{background:var(--cyan);color:#03171c;border-color:var(--cyan);font-family:var(--f-body);font-size:16px;font-weight:600}
+.fb{font-family:var(--f-data);font-size:18px;min-height:28px}
+.fb.good{color:var(--green)} .fb.badt{color:var(--red)}
+
+/* compare */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,660px)}
+.cmp div{font-family:var(--f-data);font-size:clamp(16px,4vw,25px);padding:20px 10px;background:var(--paper);color:#1a1a1a;text-align:center;border-radius:2px;overflow-wrap:anywhere}
+.two-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,660px)}
+.two-btns .btn{justify-content:center;padding:14px}
+
+/* reaction */
+.lamp{width:min(100%,460px);aspect-ratio:1.5;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--f-head);font-size:30px;font-weight:700;border:1px solid var(--line);background:var(--panel);user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer;text-align:center;padding:10px}
+.lamp.wait{background:#24161a;color:#d99a9a}
+.lamp.go{background:var(--green);color:#03180d;border-color:var(--green)}
+.lamp.fs{background:#3b1212;color:var(--red)}
+.lamps2{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:min(100%,480px)}
+.clamp{aspect-ratio:1;border-radius:50%;background:#18242d;border:3px solid var(--line);touch-action:manipulation}
+.clamp.g{background:var(--green);border-color:var(--green);box-shadow:0 0 36px var(--green)}
+.clamp.r{background:var(--red);border-color:var(--red);box-shadow:0 0 36px var(--red)}
+
+/* canvases */
+.cv-wrap{width:min(100%,440px)}
+.cv{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:4px;touch-action:none;background:#071017}
+.pedals{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,440px)}
+.pedals button{padding:14px;border:1px solid var(--line);background:var(--panel-2);border-radius:4px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pedals button.on{border-color:var(--cyan);color:var(--cyan)}
+.multi{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;width:100%;align-items:start}
+.multi .cv-wrap{width:100%}
+@media (max-width:760px){.multi{grid-template-columns:1fr}}
+.mt-side{display:grid;gap:12px}
+.mt-block{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px;display:grid;gap:10px}
+.mt-label{font-size:13px;color:var(--muted)}
+.lamps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lampbtn{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel-2);border-radius:4px;padding:10px 4px;touch-action:manipulation}
+.lampbtn i{width:30px;height:30px;border-radius:50%;background:#26343e;display:block}
+.lampbtn.red i{background:var(--red);box-shadow:0 0 18px var(--red)}
+.lampbtn.amber i{background:var(--amber);box-shadow:0 0 18px var(--amber)}
+.lampbtn.err{border-color:var(--red)}
+.mt-q{font-family:var(--f-data);font-size:26px;text-align:center;min-height:40px}
+.mt-q.ok{color:var(--green)} .mt-q.bad{color:var(--red)}
+.mt-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mt-btns .btn{justify-content:center}
+
+/* result */
+.result{display:grid;gap:18px}
+.score-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 24px}
+.score-big{font-family:var(--f-data);font-size:clamp(52px,12vw,88px);color:var(--green);line-height:1;font-variant-numeric:tabular-nums}
+.score-big small{font-size:.32em;color:var(--muted);margin-left:8px}
+.rec{font-family:var(--f-data);font-size:13px;color:var(--amber);border:1px solid var(--amber);padding:3px 8px;border-radius:3px}
+.prev{font-family:var(--f-data);font-size:13px;color:var(--muted)}
+.lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0;margin:0;border-top:1px solid var(--line)}
+.lines div{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;padding-right:16px}
+.lines dt{color:var(--muted);font-size:14px}
+.lines dd{margin:0;font-family:var(--f-data);font-variant-numeric:tabular-nums}
+.note{color:var(--muted);max-width:68ch;margin:0}
+.hist-chart{display:grid;gap:6px}
+.hist-chart .set-label{margin:0}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(10,16,22,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.topbar-in{max-width:1060px;margin:0 auto;display:flex;align-items:center;gap:10px 16px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.brand{font-family:var(--f-data);font-size:13px;letter-spacing:.12em;color:var(--fg);text-decoration:none;white-space:nowrap}
+.brand b{color:var(--cyan)}
+.tb-nav{margin-left:auto;display:flex;align-items:center;gap:6px}
+.tb-link{color:var(--muted);text-decoration:none;font-size:14px;padding:7px 10px;border-radius:4px;border:1px solid transparent;white-space:nowrap}
+.tb-link:hover{color:var(--fg)}
+.tb-link[aria-current="page"]{color:var(--cyan);border-color:var(--line);background:var(--panel)}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);min-width:0}
+.who b{color:var(--fg);font-weight:600;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who button{border:1px solid var(--line);background:var(--panel-2);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--muted)}
+.who button:hover{color:var(--fg);border-color:var(--cyan)}
+@media (max-width:560px){.brand span{display:none}.tb-link{padding:7px 8px;font-size:13px}.who .who-name{display:none}}
+
+/* login */
+.login{min-height:calc(100svh - 60px);display:grid;place-items:center;padding:28px 16px 60px}
+.login-card{width:min(100%,420px);display:grid;gap:16px}
+.login-card h1{font-size:clamp(30px,8vw,44px);line-height:1.05}
+.login-card p{margin:0;color:var(--muted)}
+.field{display:grid;gap:6px}
+.field label{font-family:var(--f-data);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.field input{font:inherit;font-size:17px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:12px 14px;width:100%}
+.field input:focus{outline:none;border-color:var(--cyan)}
+.login-msg{min-height:22px;font-size:14px}
+.login-msg.err{color:var(--red)} .login-msg.info{color:var(--amber)}
+.login-card .btn{justify-content:center}
+.small{font-size:13px;color:var(--muted)}
+.users-list{display:flex;flex-wrap:wrap;gap:6px}
+.users-list button{border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:5px 12px;font-size:14px}
+
+/* phone comfort */
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (hover:none) and (pointer:coarse){kbd,.keys-note{display:none}}
+@media (max-width:760px){
+  body.playing .back,body.playing .test-head{display:none}
+  body.playing .topbar{position:static}
+  body.playing .wrap{padding-top:10px;padding-bottom:24px}
+  body.playing .stage{gap:10px}
+  body.playing .hud{padding:6px 8px;gap:4px 14px}
+  body.playing .hud-i b{font-size:16px}
+  body.playing .tip{display:none}
+  .wrap{padding-top:18px}
+  .panel{padding:16px}
+  .cat{margin-top:30px}
+  .cmp{grid-template-columns:1fr}
+  .lamp{aspect-ratio:1.2}
+}
+@media (max-width:420px){.keypad{grid-template-columns:repeat(3,minmax(64px,1fr));width:100%}.opt{padding:12px}.seg button{padding:8px 10px}}
+
+/* new tests */
+.keyrow{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;width:min(100%,560px)}
+.keyrow div{display:grid;justify-items:center;gap:2px;background:var(--paper);border-radius:2px;padding:6px 0 4px;color:#1a1a1a;font-family:var(--f-data);font-weight:700;font-size:16px}
+.keyrow svg{width:min(26px,7vw);height:min(26px,7vw)}
+.sdc-cur{width:96px;height:96px;display:grid;place-items:center;background:var(--paper);border-radius:4px}
+.sdc-cur svg{width:64px;height:64px}
+.pad9{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,300px)}
+.pad9 button{height:58px;border:1px solid var(--line);background:var(--panel-2);border-radius:4px;font-family:var(--f-data);font-size:24px}
+.pad9 button:active{border-color:var(--cyan)}
+.trail{position:relative;width:min(100%,560px);aspect-ratio:1;background:var(--paper);border-radius:2px;box-shadow:0 0 0 1px #000,0 10px 30px rgba(0,0,0,.45);touch-action:manipulation}
+.trail svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tnode{position:absolute;width:11%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #2a2a2a;background:#fff;color:#1a1a1a;font-family:var(--f-data);font-weight:700;font-size:clamp(14px,3.6vw,19px);display:grid;place-items:center;padding:0;touch-action:manipulation}
+.tnode.done{background:#cfe9d8;border-color:#1f7a45;color:#1f7a45}
+.tnode.bad{animation:badf .5s ease-out}
+.stroop-word{font-family:var(--f-head);font-weight:700;font-size:clamp(40px,12vw,72px);letter-spacing:.02em;min-height:1.3em;display:flex;align-items:center}
+.cbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,560px)}
+.cbtns button{display:grid;justify-items:center;gap:6px;padding:12px 4px;border:1px solid var(--line);background:var(--panel-2);border-radius:4px;font-size:14px}
+.cbtns i{width:34px;height:34px;border-radius:50%;display:block}
+@media (max-width:420px){.cbtns{grid-template-columns:1fr 1fr}}
+.nb-card{width:min(64vw,220px);aspect-ratio:1;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;font-family:var(--f-data);font-size:clamp(70px,22vw,120px);color:var(--cyan)}
+.nb-card.hit{border-color:var(--green)} .nb-card.miss{border-color:var(--red)}
+.big-act{width:min(100%,420px);padding:20px;font-size:18px;justify-content:center}
+
+/* dashboard */
+.dash-head{display:grid;gap:6px;margin-bottom:18px}
+.dash-head h1{font-size:clamp(28px,6vw,44px);font-weight:700;line-height:1.05}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px 16px;display:grid;gap:2px}
+.kpi span{font-size:12px;color:var(--muted)}
+.kpi b{font-family:var(--f-data);font-size:clamp(19px,5.4vw,26px);white-space:nowrap;color:var(--fg);font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi small{font-size:12px;color:var(--muted)}
+.dsec{margin-top:30px}
+.dsec>h2{font-size:21px;margin-bottom:12px}
+.heat-wrap{max-width:560px}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);grid-auto-columns:minmax(0,1fr);gap:3px;width:100%}
+.heat i{width:100%;aspect-ratio:1;border-radius:3px;background:#16222b;display:block}
+.heat i.future{background:transparent}
+.heat-legend{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);margin-top:8px}
+.heat-legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tcharts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+@media (max-width:360px){.tcharts{grid-template-columns:1fr}}
+.tchart{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px 16px;display:grid;gap:8px;min-width:0}
+.tchart-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tchart-h h3{font-size:17px;font-weight:600}
+.tchart-h a{font-size:13px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.tchart-h a:hover{color:var(--cyan)}
+.tchart .vl{font-size:12px;color:var(--muted)}
+.tchart-nums{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted)}
+.tchart-nums b{font-family:var(--f-data);color:var(--fg);font-weight:700}
+.up{color:var(--green)!important} .down{color:var(--red)!important}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.ctip{position:absolute;pointer-events:none;background:#05090c;border:1px solid var(--line);border-radius:4px;padding:6px 9px;font-size:12px;white-space:nowrap;transform:translate(-50%,calc(-100% - 10px));z-index:2}
+.ctip b{font-family:var(--f-data);color:var(--fg)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.filters select{font:inherit;font-size:14px;color:var(--fg);background:var(--panel-2);border:1px solid var(--line);border-radius:4px;padding:8px 10px;max-width:100%}
+.day{border-top:1px solid var(--line);padding:12px 0}
+.day-h{display:flex;justify-content:space-between;gap:10px;font-weight:600;margin-bottom:6px}
+.day-h span{color:var(--muted);font-weight:400;font-size:14px}
+.att{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:4px 12px;padding:6px 0;font-size:14px;align-items:baseline}
+.att .tm{font-family:var(--f-data);color:var(--muted);font-size:13px}
+.att .nm{min-width:0}
+.att .nm small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att .sc{font-family:var(--f-data);text-align:right;white-space:nowrap}
+.att .sc em{font-style:normal;color:var(--amber);font-size:11px;margin-left:6px}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){.cell.ok,.cell.bad,.tnode.bad{animation:none}.card{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+(() => {
+'use strict';
+const root = document.getElementById('app');
+
+/* ---------- utilities ---------- */
+const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const range = (a, b) => { const r = []; for (let i = a; i <= b; i++) r.push(i); return r; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const pad = (n, w) => String(n).padStart(w, '0');
+const median = a => { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+const sd = a => { if (a.length < 2) return 0; const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) ** 2))); };
+const fmtHdg = n => { n = ((n % 360) + 360) % 360; return n === 0 ? '360' : pad(n, 3); };
+const hm = m => { m = ((m % 1440) + 1440) % 1440; return pad(Math.floor(m / 60), 2) + ':' + pad(m % 60, 2); };
+const num = v => Number(v).toLocaleString('ru-RU');
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;
+    else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+    else if (v === true) el.setAttribute(k, '');
+    else el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) { if (kid == null || kid === false) continue; el.append(kid.nodeType ? kid : document.createTextNode(String(kid))); }
+  return el;
+}
+
+/* ---------- storage: raw keys, then per-profile keys ---------- */
+const Raw = {
+  get(k) { try { const v = localStorage.getItem('pt_' + k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem('pt_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem('pt_' + k); } catch (e) {} },
+  keys() { try { return Object.keys(localStorage).filter(k => k.startsWith('pt_')).map(k => k.slice(3)); } catch (e) { return []; } },
+};
+let USER = null; // { id, name }
+const ukey = k => `u:${USER ? USER.id : '_'}:${k}`;
+const Store = {
+  get(k) { return Raw.get(ukey(k)); },
+  set(k, v) { return Raw.set(ukey(k), v); },
+  clearAll() { const p = ukey(''); Raw.keys().filter(k => k.startsWith(p)).forEach(k => Raw.del(k)); },
+};
+const HIST_MAX = 1500;
+const loadHist = id => Store.get('h_' + id) || [];
+function saveHist(id, rec) { const a = loadHist(id); a.push(rec); while (a.length > HIST_MAX) a.shift(); Store.set('h_' + id, a); }
+
+/* ---------- profiles: name + password, kept on this device ---------- */
+const toHex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+const fromHex = s => new Uint8Array(s.match(/../g).map(x => parseInt(x, 16)));
+async function pwHash(pw, salt) {
+  if (window.crypto && crypto.subtle) {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: fromHex(salt), iterations: 150000 }, key, 256);
+    return 'p2$' + toHex(bits);
+  }
+  let a = 0x811c9dc5, b = 0x01000193; const s = salt + '|' + pw;
+  for (let r = 0; r < 2000; r++) for (let i = 0; i < s.length; i++) { a = Math.imul(a ^ s.charCodeAt(i), 16777619) >>> 0; b = Math.imul(b ^ a, 2246822519) >>> 0; }
+  return 'f1$' + a.toString(16) + b.toString(16);
+}
+const normName = s => s.trim().replace(/\s+/g, ' ');
+const nameId = s => normName(s).toLowerCase();
+const Auth = {
+  users() { return Raw.get('users') || {}; },
+  exists(name) { return !!this.users()[nameId(name)]; },
+  async enter(name, pw) {
+    name = normName(name); const id = nameId(name);
+    if (name.length < 2) return { err: 'Имя — минимум 2 символа.' };
+    if (name.length > 30) return { err: 'Имя — не длиннее 30 символов.' };
+    if (pw.length < 4) return { err: 'Пароль — минимум 4 символа.' };
+    const users = this.users();
+    if (users[id]) {
+      const hsh = await pwHash(pw, users[id].salt);
+      if (hsh !== users[id].hash) return { err: 'Неверный пароль для этого имени.' };
+      this.start(id, users[id].name); return { ok: true };
+    }
+    const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+    const first = Object.keys(users).length === 0;
+    users[id] = { name, salt, hash: await pwHash(pw, salt), created: Date.now() };
+    if (!Raw.set('users', users)) return { err: 'Браузер не даёт сохранять данные (приватный режим?).' };
+    this.start(id, name);
+    if (first) migrateLegacy();
+    return { ok: true, created: true };
+  },
+  start(id, name) { USER = { id, name }; Raw.set('session', id); },
+  restore() { const id = Raw.get('session'); const u = id && this.users()[id]; if (u) USER = { id, name: u.name }; },
+  logout() { USER = null; Raw.del('session'); },
+};
+function migrateLegacy() {
+  Raw.keys().filter(k => /^(h|s)_/.test(k)).forEach(k => { const v = Raw.get(k); if (v && !Store.get(k)) Store.set(k, v); Raw.del(k); });
+}
+
+/* context: timers / loops / listeners that die together */
+function makeCtx() {
+  const c = { gen: 0, alive: true, offs: [], ids: [] };
+  c.timeout = (fn, ms) => { const g = c.gen; const id = setTimeout(() => { if (c.alive && g === c.gen) fn(); }, ms); c.ids.push(id); return id; };
+  c.raf = fn => { const g = c.gen; const loop = t => { if (!c.alive || g !== c.gen) return; if (fn(t) !== false) requestAnimationFrame(loop); }; requestAnimationFrame(loop); };
+  c.on = (t, ev, fn, opt) => { t.addEventListener(ev, fn, opt); c.offs.push(() => t.removeEventListener(ev, fn, opt)); };
+  c.clear = () => { c.gen++; c.ids.forEach(id => clearTimeout(id)); c.ids = []; c.offs.forEach(f => f()); c.offs = []; };
+  c.destroy = () => { c.clear(); c.alive = false; };
+  return c;
+}
+
+function makeCanvas(w, hgt, cls) {
+  const cv = h('canvas', { class: cls || 'cv' });
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(w * dpr); cv.height = Math.round(hgt * dpr);
+  cv.W = w; cv.H = hgt;
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  return [cv, g];
+}
+function canvasPoint(cv, e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * cv.W, y: (e.clientY - r.top) / r.height * cv.H }; }
+/* Pointer for tracking tasks. Mouse: absolute position on the canvas.
+   Touch/pen: relative drag (the finger never has to cover the target);
+   with spring:true it is a virtual stick that re-centres on release. */
+function makePad(cv, c, opt) {
+  const p = { x: opt.x0, y: opt.y0 };
+  let a = null; const gain = opt.gain || 1;
+  const fromTouch = e => { const r = cv.getBoundingClientRect(); const s = cv.W / r.width * gain; p.x = clamp(a.px + (e.clientX - a.cx) * s, 0, cv.W); p.y = clamp(a.py + (e.clientY - a.cy) * s, 0, cv.H); };
+  c.on(document, 'pointermove', e => {
+    if (e.pointerType === 'mouse') { const q = canvasPoint(cv, e); p.x = q.x; p.y = q.y; }
+    else if (a && e.pointerId === a.id) fromTouch(e);
+  });
+  c.on(cv, 'pointerdown', e => {
+    if (e.pointerType === 'mouse') { const q = canvasPoint(cv, e); p.x = q.x; p.y = q.y; return; }
+    e.preventDefault();
+    if (opt.spring) { p.x = opt.x0; p.y = opt.y0; }
+    a = { id: e.pointerId, cx: e.clientX, cy: e.clientY, px: p.x, py: p.y };
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  const up = e => { if (a && e.pointerId === a.id) { a = null; if (opt.spring) { p.x = opt.x0; p.y = opt.y0; } } };
+  c.on(document, 'pointerup', up); c.on(document, 'pointercancel', up);
+  return p;
+}
+const isTouch = () => { try { return matchMedia('(hover:none) and (pointer:coarse)').matches; } catch (e) { return false; } };
+
+function makeHud(fields) {
+  const el = h('div', { class: 'hud' }); const vals = {};
+  for (const [k, label] of fields) { const v = h('b', {}, '—'); vals[k] = v; el.append(h('div', { class: 'hud-i' }, h('span', {}, label), v)); }
+  el.set = (k, x) => { if (vals[k]) vals[k].textContent = x; };
+  return el;
+}
+function flash(el, cls) { el.classList.remove('ok', 'bad'); void el.offsetWidth; el.classList.add(cls); }
+function countdown(stage, c, then) {
+  stage.innerHTML = ''; const n = h('div', { class: 'count' }, '3'); stage.append(n);
+  let k = 3; const tick = () => { k--; if (k <= 0) then(); else { n.textContent = k; c.timeout(tick, 650); } };
+  c.timeout(tick, 650);
+}
+function sparkline(vals, better, w = 84, hh = 24) {
+  if (vals.length < 2) return null;
+  const mn = Math.min(...vals), mx = Math.max(...vals), span = mx - mn || 1;
+  const pts = vals.map((v, i) => { const x = 2 + i / (vals.length - 1) * (w - 4); let y = (v - mn) / span; if (better !== 'low') y = 1 - y; return [x, 2 + y * (hh - 4)]; });
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('width', w); svg.setAttribute('height', hh); svg.setAttribute('class', 'spark'); svg.setAttribute('viewBox', `0 0 ${w} ${hh}`);
+  svg.setAttribute('aria-label', 'Динамика результатов: вверх — лучше');
+  const pl = document.createElementNS(ns, 'polyline'); pl.setAttribute('points', pts.map(p => p.join(',')).join(' ')); pl.setAttribute('fill', 'none'); pl.setAttribute('stroke', 'var(--cyan)'); pl.setAttribute('stroke-width', '1.5'); pl.setAttribute('stroke-linejoin', 'round');
+  const last = pts[pts.length - 1]; const dot = document.createElementNS(ns, 'circle'); dot.setAttribute('cx', last[0]); dot.setAttribute('cy', last[1]); dot.setAttribute('r', '2.5'); dot.setAttribute('fill', 'var(--green)');
+  svg.append(pl, dot); return svg;
+}
+
+/* multiple-choice question; options are strings or elements */
+function askMC(box, c, q, onAnswer) {
+  box.innerHTML = '';
+  const t0 = performance.now(); let answered = false; let tid = null;
+  if (q.num) box.append(h('div', { class: 'q-num' }, q.num));
+  if (q.prompt) box.append(h('div', { class: 'q-prompt' }, q.prompt));
+  if (q.figure) box.append(h('div', { class: 'q-fig' }, q.figure));
+  let bar = null; if (q.time) { bar = h('div', { class: 'tbar' }, h('i')); box.append(bar); }
+  const opts = h('div', { class: 'opts' + (q.visual ? ' visual' : '') });
+  const btns = q.options.map((op, i) => {
+    const b = h('button', { class: 'opt' + (q.txt ? ' txt' : '') }, h('kbd', {}, String(i + 1)), typeof op === 'string' ? h('span', {}, op) : op);
+    b.addEventListener('click', () => answer(i)); opts.append(b); return b;
+  });
+  box.append(opts);
+  const keyH = e => { const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code); if (m) { const i = +m[1] - 1; if (i < btns.length) { e.preventDefault(); answer(i); } } };
+  c.on(document, 'keydown', keyH);
+  if (q.time) {
+    const bi = bar.firstChild; bi.style.transition = `transform ${q.time}s linear`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { bi.style.transform = 'scaleX(0)'; }));
+    tid = c.timeout(() => answer(-1), q.time * 1000);
+  }
+  function answer(i) {
+    if (answered) return; answered = true; document.removeEventListener('keydown', keyH);
+    if (tid) clearTimeout(tid);
+    if (bar) { const bi = bar.firstChild; const cs = getComputedStyle(bi).transform; bi.style.transition = 'none'; bi.style.transform = cs; }
+    const ms = performance.now() - t0;
+    btns.forEach((b, j) => { b.disabled = true; if (j === q.correct) b.classList.add('right'); else if (j === i) b.classList.add('wrong'); });
+    c.timeout(() => onAnswer(i === q.correct, i, ms), i === q.correct ? 420 : 1200);
+  }
+}
+function uniqOpts(correct, cands, n = 4) {
+  const set = [correct];
+  for (const x of shuffle(cands)) { if (set.length >= n) break; if (!set.includes(x)) set.push(x); }
+  const arr = shuffle(set); return { options: arr, correct: arr.indexOf(correct) };
+}
+
+/* ===================================================================
+   1. Red/blue table (Gorbov–Schulte)
+   =================================================================== */
+function runGorbov(stage, o, c, done) {
+  const up = o.colors === 'bUp' ? 'b' : 'r';
+  const dn = up === 'r' ? 'b' : 'r';
+  const second = o.ink === 'black' ? 'k' : 'b';
+  const ink = col => col === 'r' ? 'r' : second;
+  const cname = col => col === 'r' ? 'красное' : (second === 'k' ? 'чёрное' : 'синее');
+  const items = [];
+  for (let i = 1; i <= 25; i++) items.push({ col: up, n: i });
+  for (let i = 1; i <= 24; i++) items.push({ col: dn, n: i });
+  const seq = [];
+  if (o.series === 'alt') { for (let i = 1; i <= 25; i++) { seq.push({ col: up, n: i }); if (i <= 24) seq.push({ col: dn, n: 25 - i }); } }
+  else if (o.series === 'up') { for (let i = 1; i <= 25; i++) seq.push({ col: up, n: i }); }
+  else { for (let i = 24; i >= 1; i--) seq.push({ col: dn, n: i }); }
+
+  const hud = makeHud([['time', 'Время'], ['prog', 'Найдено'], ['err', 'Ошибки']]);
+  const grid = h('div', { class: 'paper grid7' });
+  const hint = h('div', { class: 'target-line' });
+  hint.hidden = !o.hint;
+  stage.append(hud, hint, h('div', { class: 'grid-wrap' }, grid), h('div', { class: 'stop-row' }, h('button', { class: 'btn', onclick: () => finish(true) }, 'Прервать')));
+  let idx = 0, errors = 0; const t0 = performance.now();
+  hud.set('err', 0); hud.set('prog', `0/${seq.length}`);
+  function layout() {
+    grid.innerHTML = '';
+    shuffle(items).forEach(it => {
+      const b = h('button', { class: 'cell ink-' + ink(it.col), style: { fontSize: (0.8 + Math.random() * 0.5).toFixed(2) + 'em' }, 'aria-label': cname(it.col) + ' ' + it.n }, String(it.n));
+      b.addEventListener('click', () => press(it, b)); grid.append(b);
+    });
+  }
+  function updHint() { const e = seq[idx]; if (e) hint.innerHTML = `Следующее: <b class="ink-${ink(e.col)}" style="background:var(--paper);border-radius:2px">${e.n}</b> ${cname(e.col)}`; }
+  function press(it, b) {
+    const e = seq[idx];
+    if (it.col === e.col && it.n === e.n) {
+      idx++; hud.set('prog', `${idx}/${seq.length}`);
+      if (idx >= seq.length) return finish(false);
+      if (o.shuffle) layout(); else flash(b, 'ok');
+      updHint();
+    } else { errors++; hud.set('err', errors); flash(b, 'bad'); }
+  }
+  function finish(aborted) {
+    const t = (performance.now() - t0) / 1000;
+    if (aborted) return done(null);
+    done({ score: t, lines: [['Время', t.toFixed(1) + ' с'], ['Ошибки', errors], ['На одно число', (t / seq.length).toFixed(2) + ' с'], ['Чисел в серии', seq.length]],
+      note: errors > 3 ? 'Ошибок больше трёх: попробуйте чуть медленнее, но без промахов. Точность на отборе важнее скорости.' : null });
+  }
+  c.raf(() => { hud.set('time', ((performance.now() - t0) / 1000).toFixed(1)); });
+  layout(); updHint();
+}
+
+/* ===================================================================
+   2. Schulte tables
+   =================================================================== */
+function runSchulte(stage, o, c, done) {
+  const n = +o.size, N = n * n, total = +o.count, asc = o.order === 'asc';
+  const times = []; let tableNo = 0, errors = 0, target = 0, t0 = 0, pausing = false;
+  const hud = makeHud([['tab', 'Таблица'], ['time', 'Время'], ['next', 'Найти'], ['err', 'Ошибки']]);
+  const grid = h('div', { class: 'paper gridS', style: { gridTemplateColumns: `repeat(${n},1fr)` } });
+  const wrap = h('div', { class: 'grid-wrap', style: { width: 'min(100%,520px)' } }, grid, o.dot ? h('div', { class: 'focus-dot' }) : null);
+  stage.append(hud, wrap, h('div', { class: 'stop-row' }, h('button', { class: 'btn', onclick: () => done(null) }, 'Прервать')));
+  hud.set('err', 0);
+  function newTable() {
+    tableNo++; pausing = false; hud.set('tab', `${tableNo}/${total}`);
+    grid.innerHTML = '';
+    shuffle(range(1, N)).forEach(k => {
+      const b = h('button', { class: 'cell ink-k' }, String(k));
+      b.addEventListener('click', () => {
+        if (pausing) return;
+        if (k === target) {
+          flash(b, 'ok'); target += asc ? 1 : -1;
+          if ((asc && target > N) || (!asc && target < 1)) return tableDone();
+          hud.set('next', target);
+        } else { errors++; hud.set('err', errors); flash(b, 'bad'); }
+      });
+      grid.append(b);
+    });
+    target = asc ? 1 : N; hud.set('next', target); t0 = performance.now();
+  }
+  function tableDone() {
+    const t = (performance.now() - t0) / 1000; times.push(t); pausing = true;
+    if (tableNo >= total) return finish();
+    grid.innerHTML = ''; grid.append(h('div', { style: { gridColumn: `1/-1`, gridRow: '1/-1', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#333', fontFamily: 'var(--f-data)', fontSize: '22px', textAlign: 'center' } }, `Таблица ${tableNo}: ${t.toFixed(1)} с — следующая…`));
+    c.timeout(newTable, 1600);
+  }
+  function finish() {
+    const ER = mean(times);
+    const lines = times.map((t, i) => [`Таблица ${i + 1}`, t.toFixed(1) + ' с']);
+    lines.push(['Ошибки', errors]);
+    let note = null;
+    if (times.length === 5) {
+      const VR = times[0] / ER, PU = times[3] / ER;
+      lines.push(['Эффективность (ЭР)', ER.toFixed(1) + ' с'], ['Врабатываемость (ВР)', VR.toFixed(2)], ['Устойчивость (ПУ)', PU.toFixed(2)]);
+      note = `ВР = время 1-й таблицы ÷ ЭР; меньше 1,0 — быстро включаетесь в работу${VR > 1 ? ' (у вас пока больше 1 — разминайтесь перед тестом)' : ''}. ПУ = время 4-й таблицы ÷ ЭР; меньше 1,0 — внимание держится до конца${PU > 1 ? ' (у вас к концу темп падает)' : ''}.`;
+    }
+    done({ score: ER, lines, note });
+  }
+  c.raf(() => { if (!pausing) hud.set('time', ((performance.now() - t0) / 1000).toFixed(1)); });
+  newTable();
+}
+
+/* ===================================================================
+   3. Bourdon correction test
+   =================================================================== */
+function runBourdon(stage, o, c, done) {
+  const L = 'АВЕКМНОРСТХ'.split('');
+  const targets = shuffle(L).slice(0, +o.targets);
+  const cols = window.innerWidth < 520 ? 10 : 12;
+  const total = cols * Math.round(+o.rows * 12 / cols);
+  const letters = []; for (let i = 0; i < total; i++) letters.push(pick(L));
+  const marked = new Array(total).fill(false);
+  const limit = +o.time; const t0 = performance.now();
+  const hud = makeHud([['left', 'Осталось'], ['mk', 'Отмечено']]);
+  const line = h('div', { class: 'target-line', html: 'Отмечайте все буквы ' + targets.map(t => `<b>${t}</b>`).join(' и ') });
+  const grid = h('div', { class: 'paper bgrid', style: { gridTemplateColumns: `repeat(${cols},1fr)` } });
+  letters.forEach((ch, i) => {
+    const b = h('button', { class: 'bl' }, ch);
+    b.addEventListener('click', () => { marked[i] = !marked[i]; b.classList.toggle('marked', marked[i]); hud.set('mk', marked.filter(Boolean).length); });
+    grid.append(b);
+  });
+  stage.append(hud, line, grid, h('div', { class: 'stop-row' }, h('button', { class: 'btn primary', onclick: () => finish() }, 'Готово')));
+  hud.set('mk', 0);
+  function finish() {
+    const used = Math.min(limit, (performance.now() - t0) / 1000);
+    let hits = 0, miss = 0, fa = 0, tgt = 0;
+    letters.forEach((ch, i) => { const isT = targets.includes(ch); if (isT) tgt++; if (isT && marked[i]) hits++; else if (isT) miss++; else if (marked[i]) fa++; });
+    const acc = tgt ? Math.max(0, hits - fa) / tgt * 100 : 0;
+    done({ score: acc, lines: [['Нужно было найти', tgt], ['Найдено', hits], ['Пропущено', miss], ['Лишние отметки', fa], ['Время', used.toFixed(0) + ' с']],
+      note: 'Счёт = (найдено − лишние) ÷ всех нужных букв. Если не успели дойти до конца, непросмотренные буквы считаются пропусками.' });
+  }
+  c.raf(() => { const left = limit - (performance.now() - t0) / 1000; hud.set('left', Math.max(0, left).toFixed(0) + ' с'); if (left <= 0) { finish(); return false; } });
+}
+
+/* ===================================================================
+   4. Data comparison
+   =================================================================== */
+const KZ_ICAO = ['UAAA', 'UACC', 'UATG', 'UAKK', 'UASK', 'UAII', 'UATE', 'UAOO', 'UARR', 'UATT', 'UASP', 'UAKD'];
+const LAT = 'ABCDEFGHKLMNOPRSTUVZ';
+function genCode() {
+  const t = rnd(0, 5);
+  if (t === 0) return pick(['KZR', 'AFL', 'THY', 'UAE', 'DLH', 'SVR', 'QTR']) + rnd(100, 9999);
+  if (t === 1) return `N${rnd(40, 55)}°${pad(rnd(0, 59), 2)}'${pad(rnd(0, 59), 2)}" E0${rnd(50, 87)}°${pad(rnd(0, 59), 2)}'`;
+  if (t === 2) return `${rnd(118, 135)}.${pad(rnd(0, 39) * 25, 3)}`;
+  if (t === 3) { const w = () => range(1, 5).map(() => pick(LAT)).join(''); return `${w()} ${pick(['A', 'B', 'G', 'R'])}${rnd(10, 999)} ${w()}`; }
+  if (t === 4) { const a = shuffle(KZ_ICAO); return `${a[0]} ${a[1]} ${a[2]}`; }
+  return `${pad(rnd(0, 7), 1)}${rnd(0, 7)}${rnd(0, 7)}${rnd(0, 7)} FL${pad(rnd(9, 39) * 10, 3)} ${pad(rnd(1, 72) * 5, 3)}`;
+}
+function mutateCode(s) {
+  const ch = s.split('');
+  const idx = ch.map((x, i) => /[A-Z0-9]/.test(x) ? i : -1).filter(i => i >= 0);
+  for (let tries = 0; tries < 50; tries++) {
+    if (Math.random() < 0.35) {
+      const i = pick(idx); const j = i + 1;
+      if (idx.includes(j) && ch[i] !== ch[j]) { const a = ch.slice(); [a[i], a[j]] = [a[j], a[i]]; return a.join(''); }
+    } else {
+      const i = pick(idx); const a = ch.slice();
+      if (/\d/.test(a[i])) { let d; do { d = String(rnd(0, 9)); } while (d === a[i]); a[i] = d; }
+      else { let d; do { d = pick(LAT); } while (d === a[i]); a[i] = d; }
+      return a.join('');
+    }
+  }
+  return s + '1';
+}
+function runCompare(stage, o, c, done) {
+  const limit = +o.time; const t0 = performance.now();
+  let ok = 0, bad = 0, n = 0, cur = null, lock = false;
+  const hud = makeHud([['left', 'Осталось'], ['ok', 'Верно'], ['bad', 'Ошибки']]);
+  const A = h('div', {}), B = h('div', {});
+  const fb = h('div', { class: 'fb' });
+  const bSame = h('button', { class: 'btn' }, 'Одинаковые ', h('kbd', {}, '←'));
+  const bDiff = h('button', { class: 'btn' }, 'Есть отличие ', h('kbd', {}, '→'));
+  bSame.addEventListener('click', () => answer(true)); bDiff.addEventListener('click', () => answer(false));
+  stage.append(hud, h('div', { class: 'cmp' }, A, B), h('div', { class: 'two-btns' }, bSame, bDiff), fb);
+  hud.set('ok', 0); hud.set('bad', 0);
+  function next() { const s = genCode(); const same = Math.random() < 0.5; cur = { same }; A.textContent = s; B.textContent = same ? s : mutateCode(s); n++; lock = false; }
+  function answer(v) {
+    if (lock || !cur) return; lock = true;
+    if (v === cur.same) { ok++; fb.className = 'fb good'; fb.textContent = 'Верно'; } else { bad++; fb.className = 'fb badt'; fb.textContent = cur.same ? 'Ошибка: строки одинаковые' : 'Ошибка: было отличие'; }
+    hud.set('ok', ok); hud.set('bad', bad);
+    c.timeout(next, v === cur.same ? 150 : 700);
+  }
+  c.on(document, 'keydown', e => { if (e.code === 'ArrowLeft') { e.preventDefault(); answer(true); } else if (e.code === 'ArrowRight') { e.preventDefault(); answer(false); } });
+  c.raf(() => {
+    const left = limit - (performance.now() - t0) / 1000; hud.set('left', Math.max(0, left).toFixed(0) + ' с');
+    if (left <= 0) {
+      const tot = ok + bad;
+      done({ score: ok - bad, lines: [['Сравнено пар', tot], ['Верно', ok], ['Ошибки', bad], ['Точность', tot ? Math.round(ok / tot * 100) + ' %' : '—']], note: 'Очки = верные ответы − ошибки. Ошибка стоит столько же, сколько верный ответ, поэтому угадывать невыгодно.' });
+      return false;
+    }
+  });
+  next();
+}
+
+/* ===================================================================
+   5. Memory: ATC clearance strip
+   =================================================================== */
+const MEM_FIELDS = [
+  { k: 'cs', label: 'Позывной', q: 'Какой был позывной?', gen: () => `KZR ${rnd(101, 989)}`, lock: 0, valid: v => true },
+  { k: 'fl', label: 'Эшелон', q: 'На какой эшелон разрешён набор?', gen: () => 'FL' + pad(rnd(9, 39) * 10, 3), lock: 1, valid: v => { const n = +v.slice(2); return n >= 50 && n <= 410; } },
+  { k: 'hdg', label: 'Курс', q: 'Какой курс был задан?', gen: () => pad(rnd(2, 72) * 5, 3), lock: 1, valid: v => +v >= 5 && +v <= 360 },
+  { k: 'spd', label: 'Скорость', q: 'Какая скорость была задана?', gen: () => `${rnd(18, 32) * 10} kt`, lock: 1, valid: v => { const n = parseInt(v); return n >= 150 && n <= 350; } },
+  { k: 'sqk', label: 'Ответчик', q: 'Какой код ответчика (squawk)?', gen: () => { let s; do { s = range(1, 4).map(() => rnd(0, 7)).join(''); } while (/^7[567]00$/.test(s)); return s; }, lock: 0, octal: true, valid: v => !/^7[567]00$/.test(v) },
+  { k: 'frq', label: 'Частота', q: 'На какую частоту перейти?', gen: () => `${rnd(118, 135)}.${pad(rnd(0, 39) * 25, 3)}`, lock: 2, valid: v => { const n = parseFloat(v); return n >= 118 && n < 137; } },
+  { k: 'rwy', label: 'ВПП', q: 'Какая полоса (ВПП)?', gen: () => pad(rnd(1, 36), 2) + pick(['', 'L', 'R']), lock: 0, valid: v => { const n = parseInt(v); return n >= 1 && n <= 36; } },
+  { k: 'qnh', label: 'QNH', q: 'Какое давление QNH (гПа)?', gen: () => String(rnd(995, 1030)), lock: 0, valid: v => +v >= 980 && +v <= 1040 },
+];
+function mutateDigits(s, lock, octal) {
+  const ch = s.split(''); const dig = ch.map((x, i) => /\d/.test(x) ? i : -1).filter(i => i >= 0);
+  const usable = dig.slice(0, Math.max(1, dig.length - lock));
+  const a = ch.slice();
+  if (Math.random() < 0.35 && usable.length > 1) {
+    const k = rnd(0, usable.length - 2); const i = usable[k], j = usable[k + 1];
+    if (a[i] !== a[j]) { [a[i], a[j]] = [a[j], a[i]]; return a.join(''); }
+  }
+  const i = pick(usable); const base = octal ? 8 : 10; let d;
+  do { d = ((+a[i] + pick([-2, -1, 1, 1, 2, 3])) % base + base) % base; } while (String(d) === a[i]);
+  a[i] = String(d); return a.join('');
+}
+function memDistractors(f, v) {
+  const out = new Set();
+  if (f.k === 'rwy') { const n = v.slice(0, 2), s = v.slice(2); if (s) out.add(n + (s === 'L' ? 'R' : 'L')); else out.add(n + pick(['L', 'R'])); }
+  let tries = 0;
+  while (out.size < 3 && tries++ < 300) { const m = mutateDigits(v, f.lock, f.octal); if (m !== v && f.valid(m)) out.add(m); }
+  return [...out].slice(0, 3);
+}
+function runMemory(stage, o, c, done) {
+  const ROUNDS = 3; let round = 0, right = 0, asked = 0, noiseOk = 0, noiseN = 0;
+  function startRound() {
+    round++; stage.innerHTML = '';
+    const fields = shuffle(MEM_FIELDS).slice(0, +o.n);
+    const order = MEM_FIELDS.filter(f => fields.includes(f));
+    const vals = {}; order.forEach(f => { vals[f.k] = f.gen(); });
+    const strip = h('div', { class: 'strip' }, order.map(f => h('div', {}, h('span', {}, f.label), h('b', {}, vals[f.k]))));
+    const bar = h('div', { class: 'tbar', style: { width: 'min(100%,760px)' } }, h('i'));
+    stage.append(h('div', { class: 'round-label' }, `РАУНД ${round} ИЗ ${ROUNDS} · ЗАПОМИНАЙТЕ`), strip, bar,
+      h('div', { class: 'stop-row' }, h('button', { class: 'btn', onclick: () => { c.clear(); afterShow(); } }, 'Запомнил(а)')));
+    const bi = bar.firstChild; bi.style.transition = `transform ${o.expo}s linear`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { bi.style.transform = 'scaleX(0)'; }));
+    c.timeout(afterShow, o.expo * 1000);
+    function afterShow() { if (o.noise) noise(3, () => questions(order, vals)); else questions(order, vals); }
+  }
+  function noise(k, then) {
+    stage.innerHTML = '';
+    if (k <= 0) return then();
+    const a = rnd(12, 48), b = rnd(7, 39); const truth = Math.random() < 0.5; const res = a + b + (truth ? 0 : pick([-10, -2, -1, 1, 2, 10]));
+    const q = h('div', { class: 'noise' }, `${a} + ${b} = ${res}`);
+    const fb = h('div', { class: 'fb' });
+    let done1 = false;
+    const ans = v => { if (done1) return; done1 = true; noiseN++; if (v === truth) { noiseOk++; fb.className = 'fb good'; fb.textContent = 'Верно'; } else { fb.className = 'fb badt'; fb.textContent = v === null ? 'Не успели' : 'Неверно'; } c.timeout(() => noise(k - 1, then), 450); };
+    stage.append(h('div', { class: 'round-label' }, 'ПОМЕХА · ПРОВЕРЬТЕ ПРИМЕР'), q,
+      h('div', { class: 'tf-btns' }, h('button', { class: 'btn', onclick: () => ans(true) }, 'Верно ', h('kbd', {}, '1')), h('button', { class: 'btn', onclick: () => ans(false) }, 'Неверно ', h('kbd', {}, '2'))), fb);
+    c.on(document, 'keydown', e => { if (e.code === 'Digit1' || e.code === 'Numpad1') ans(true); else if (e.code === 'Digit2' || e.code === 'Numpad2') ans(false); });
+    c.timeout(() => ans(null), 3500);
+  }
+  function questions(order, vals) {
+    c.clear(); stage.innerHTML = '';
+    const qs = shuffle(order); let i = 0;
+    const box = h('div', { class: 'qbox' }); stage.append(h('div', { class: 'round-label' }, `РАУНД ${round} ИЗ ${ROUNDS} · ВСПОМНИТЕ`), box);
+    const nextQ = () => {
+      if (i >= qs.length) { c.clear(); return round < ROUNDS ? startRound() : finish(); }
+      const f = qs[i++]; const v = vals[f.k];
+      const mc = uniqOpts(v, memDistractors(f, v));
+      askMC(box, c, { num: `ВОПРОС ${i} / ${qs.length}`, prompt: f.q, options: mc.options, correct: mc.correct, time: 15 }, ok => { asked++; if (ok) right++; nextQ(); });
+    };
+    nextQ();
+  }
+  function finish() {
+    const pct = asked ? right / asked * 100 : 0;
+    const lines = [['Верно', `${right} из ${asked}`], ['Раундов', ROUNDS], ['Параметров в раунде', o.n], ['Время на запоминание', o.expo + ' с']];
+    if (o.noise) lines.push(['Помеха (примеры)', `${noiseOk} из ${noiseN}`]);
+    done({ score: pct, lines, note: 'Совет: проговаривайте данные «по-диспетчерски» — «КЗР семь-четыре-два, эшелон два-четыре-ноль» — и группируйте цифры по две-три.' });
+  }
+  startRound();
+}
+
+/* ===================================================================
+   6. Digit span
+   =================================================================== */
+function runDigits(stage, o, c, done) {
+  const fwd = o.dir === 'fwd';
+  let len = fwd ? 4 : 3, fails = 0, best = 0, trials = 0, seq = [], typed = '', asking = false;
+  const hud = makeHud([['len', 'Длина'], ['best', 'Лучшее'], ['try', 'Попытка']]);
+  const disp = h('div', { class: 'digit-disp' });
+  const inp = h('div', { class: 'digit-in' });
+  const fb = h('div', { class: 'fb' });
+  const keypad = h('div', { class: 'keypad' });
+  [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(d => keypad.append(h('button', { onclick: () => key(String(d)) }, String(d))));
+  keypad.append(h('button', { onclick: () => key('back'), 'aria-label': 'Стереть' }, '⌫'), h('button', { onclick: () => key('0') }, '0'), h('button', { class: 'ok', onclick: () => key('ok') }, 'OK'));
+  const ask = h('div', { style: { display: 'grid', gap: '12px', justifyItems: 'center' } }, h('div', { class: 'tip' }, fwd ? 'Введите цифры в том же порядке' : 'Введите цифры в ОБРАТНОМ порядке'), inp, keypad);
+  stage.append(hud, disp, ask, fb);
+  ask.hidden = true; hud.set('best', '—');
+  c.on(document, 'keydown', e => {
+    if (!asking) return;
+    if (/^(Digit|Numpad)\d$/.test(e.code)) { e.preventDefault(); key(e.code.slice(-1)); }
+    else if (e.code === 'Backspace') { e.preventDefault(); key('back'); }
+    else if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); key('ok'); }
+  });
+  function present() {
+    trials++; hud.set('len', len); hud.set('try', fails ? '2-я' : '1-я');
+    ask.hidden = true; fb.textContent = ''; disp.hidden = false; disp.textContent = '';
+    seq = []; while (seq.length < len) { const d = rnd(0, 9); if (d !== seq[seq.length - 1]) seq.push(d); }
+    let i = 0;
+    const step = () => {
+      if (i >= seq.length) { disp.textContent = ''; return c.timeout(startAsk, 300); }
+      disp.textContent = seq[i]; i++;
+      c.timeout(() => { disp.textContent = ''; c.timeout(step, 220); }, 780);
+    };
+    c.timeout(step, 500);
+  }
+  function startAsk() { disp.hidden = true; ask.hidden = false; typed = ''; inp.textContent = ''; asking = true; }
+  function key(k) {
+    if (!asking) return;
+    if (k === 'back') typed = typed.slice(0, -1);
+    else if (k === 'ok') return check();
+    else if (typed.length < 16) typed += k;
+    inp.textContent = typed;
+  }
+  function check() {
+    asking = false;
+    const exp = (fwd ? seq : seq.slice().reverse()).join('');
+    if (typed === exp) { best = Math.max(best, len); hud.set('best', best); fb.className = 'fb good'; fb.textContent = `Верно: ${exp}`; len++; fails = 0; }
+    else { fails++; fb.className = 'fb badt'; fb.textContent = `Было: ${exp}`; if (fails >= 2) return c.timeout(finish, 1300); }
+    if (len > 14) return c.timeout(finish, 900);
+    c.timeout(present, 1300);
+  }
+  function finish() {
+    done({ score: best, lines: [['Максимальная длина', best ? best + ' цифр' : '—'], ['Порядок', fwd ? 'прямой' : 'обратный'], ['Всего рядов', trials]],
+      note: fwd ? 'Обычный объём кратковременной памяти — 7 ± 2 цифры. Обратный порядок сложнее и лучше тренирует рабочую память.' : 'В обратном порядке результат 5–6 цифр уже хороший. Удерживайте ряд группами по 2–3 цифры.' });
+  }
+  present();
+}
+
+/* ===================================================================
+   7. Reaction
+   =================================================================== */
+function runReaction(stage, o, c, done) { if (o.mode === 'simple') runSimpleRT(stage, o, c, done); else runChoiceRT(stage, o, c, done); }
+function runSimpleRT(stage, o, c, done) {
+  const N = 12; const rts = []; let fs = 0, miss = 0, n = 0, state = 'idle', tid = null, tOn = 0;
+  const hud = makeHud([['n', 'Попытка'], ['last', 'Последняя, мс'], ['fs', 'Фальстарты']]);
+  const lamp = h('div', { class: 'lamp' });
+  stage.append(hud, lamp, h('p', { class: 'tip' }, 'Нажимайте пробел или касайтесь панели, как только она станет зелёной.'));
+  hud.set('fs', 0);
+  function arm() {
+    if (n >= N) return finish();
+    n++; hud.set('n', `${n}/${N}`); state = 'wait'; lamp.className = 'lamp wait'; lamp.textContent = 'Ждите…';
+    tid = c.timeout(go, rnd(1200, 3800));
+  }
+  function go() {
+    state = 'go'; lamp.className = 'lamp go'; lamp.textContent = 'ЖМИ!'; tOn = performance.now();
+    tid = c.timeout(() => { if (state === 'go') { miss++; state = 'pause'; lamp.className = 'lamp'; lamp.textContent = 'Пропуск'; c.timeout(arm, 900); } }, 2000);
+  }
+  function press() {
+    if (state === 'wait') { clearTimeout(tid); fs++; n--; state = 'pause'; lamp.className = 'lamp fs'; lamp.textContent = 'Фальстарт!'; hud.set('fs', fs); c.timeout(arm, 1200); }
+    else if (state === 'go') { clearTimeout(tid); const rt = performance.now() - tOn; rts.push(rt); state = 'pause'; lamp.className = 'lamp'; lamp.textContent = Math.round(rt) + ' мс'; hud.set('last', Math.round(rt)); c.timeout(arm, 900); }
+  }
+  function finish() {
+    const med = rts.length ? median(rts) : 2000;
+    done({ score: med, lines: [['Медиана', Math.round(med) + ' мс'], ['Среднее', Math.round(mean(rts)) + ' мс'], ['Лучшая', rts.length ? Math.round(Math.min(...rts)) + ' мс' : '—'], ['Разброс (σ)', Math.round(sd(rts)) + ' мс'], ['Фальстарты', fs], ['Пропуски', miss]],
+      note: 'Простая реакция у здорового взрослого обычно 200–300 мс. Стабильность (маленький разброс) и отсутствие фальстартов важнее единичного рекорда.' });
+  }
+  c.on(lamp, 'pointerdown', e => { e.preventDefault(); press(); });
+  c.on(document, 'keydown', e => { if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) press(); } });
+  arm();
+}
+function runChoiceRT(stage, o, c, done) {
+  const N = 24; const rts = []; let trial = 0, errSide = 0, errNoGo = 0, miss = 0, early = 0, okNoGo = 0;
+  let state = 'idle', side = 0, color = 'g', tOn = 0, tid = null;
+  const hud = makeHud([['n', 'Сигнал'], ['last', 'Последняя, мс'], ['err', 'Ошибки']]);
+  const L = h('button', { class: 'clamp', 'aria-label': 'Левая лампа' }), R = h('button', { class: 'clamp', 'aria-label': 'Правая лампа' });
+  const fb = h('div', { class: 'fb' });
+  stage.append(hud, h('div', { class: 'lamps2' }, L, R), fb, h('p', { class: 'tip' }, 'Зелёная — нажмите её сторону (← / →, или F / J, или коснитесь лампы). Красная — ничего не нажимайте.'));
+  hud.set('err', 0);
+  const errs = () => errSide + errNoGo + miss + early;
+  function off() { L.className = 'clamp'; R.className = 'clamp'; }
+  function next() { if (trial >= N) return finish(); trial++; hud.set('n', `${trial}/${N}`); state = 'wait'; off(); tid = c.timeout(show, rnd(700, 1900)); }
+  function show() {
+    side = Math.random() < 0.5 ? 0 : 1; color = Math.random() < 0.3 ? 'r' : 'g';
+    (side ? R : L).className = 'clamp ' + color; state = 'on'; tOn = performance.now();
+    tid = c.timeout(() => { if (state !== 'on') return; if (color === 'g') { miss++; msg('Пропуск', false); } else { okNoGo++; msg('Правильно, не нажали', true); } end(); }, color === 'g' ? 1200 : 1100);
+  }
+  function msg(t, good) { fb.className = 'fb ' + (good ? 'good' : 'badt'); fb.textContent = t; hud.set('err', errs()); }
+  function end() { state = 'pause'; off(); c.timeout(next, 650); }
+  function press(s) {
+    if (state === 'wait') { clearTimeout(tid); early++; trial--; msg('Рано!', false); state = 'pause'; c.timeout(next, 900); }
+    else if (state === 'on') {
+      clearTimeout(tid);
+      if (color === 'r') { errNoGo++; msg('Ошибка: был красный', false); }
+      else if (s !== side) { errSide++; msg('Не та сторона', false); }
+      else { const rt = performance.now() - tOn; rts.push(rt); hud.set('last', Math.round(rt)); msg(Math.round(rt) + ' мс', true); }
+      end();
+    }
+  }
+  c.on(L, 'pointerdown', e => { e.preventDefault(); press(0); });
+  c.on(R, 'pointerdown', e => { e.preventDefault(); press(1); });
+  c.on(document, 'keydown', e => {
+    if (e.repeat) return;
+    if (e.code === 'ArrowLeft' || e.code === 'KeyF') { e.preventDefault(); press(0); }
+    else if (e.code === 'ArrowRight' || e.code === 'KeyJ') { e.preventDefault(); press(1); }
+  });
+  function finish() {
+    const med = rts.length ? median(rts) : 1200;
+    done({ score: med, lines: [['Медиана (верные)', Math.round(med) + ' мс'], ['Верных нажатий', rts.length], ['Не та сторона', errSide], ['Нажали на красный', errNoGo], ['Пропуски', miss], ['Фальстарты', early]],
+      note: 'Реакция выбора всегда медленнее простой на 100–200 мс. Главное здесь — не нажимать на красный: импульсивность на отборе оценивают строже, чем медлительность.' });
+  }
+  next();
+}
+
+/* ===================================================================
+   8. Slalom (eye–hand)
+   =================================================================== */
+function runSlalom(stage, o, c, done) {
+  const W = 400, H = 520; const [cv, g] = makeCanvas(W, H);
+  const hud = makeHud([['time', 'Осталось'], ['pass', 'Пройдено'], ['miss', 'Промахи']]);
+  const rate = o.ctrl === 'rate';
+  stage.append(hud, h('div', { class: 'cv-wrap' }, cv), h('p', { class: 'tip' }, rate ? 'Отклонение курсора от центра поля задаёт скорость бокового движения, как ручка управления. На телефоне: поставьте палец на поле и сдвигайте его влево-вправо, отпустили — ручка в центре.' : 'Самолёт плавно следует за курсором. На телефоне водите пальцем по полю в любом месте — самолёт повторяет движение.'));
+  const gap = o.diff === 'hard' ? 58 : o.diff === 'easy' ? 96 : 74;
+  const DUR = 60, planeY = H - 80, spacing = o.diff === 'hard' ? 150 : 175;
+  let px = W / 2, vx = 0, keyL = false, keyR = false;
+  let gates = [], dist = spacing, lastCx = W / 2, passed = 0, missed = 0, elapsed = 0, last = null, scroll = 0;
+  hud.set('pass', 0); hud.set('miss', 0);
+  const pad = makePad(cv, c, { x0: W / 2, y0: H / 2, spring: rate, gain: rate ? 1.6 : 1.15 });
+  c.on(document, 'keydown', e => { if (e.code === 'ArrowLeft') { keyL = true; e.preventDefault(); } if (e.code === 'ArrowRight') { keyR = true; e.preventDefault(); } });
+  c.on(document, 'keyup', e => { if (e.code === 'ArrowLeft') keyL = false; if (e.code === 'ArrowRight') keyR = false; });
+  function spawn() {
+    const lim = gap / 2 + 26; const cx = clamp(lastCx + rnd(-140, 140), lim, W - lim);
+    lastCx = cx; gates.push({ y: -20, cx, st: 0 });
+  }
+  function draw() {
+    g.fillStyle = '#071017'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#12232e'; g.lineWidth = 1;
+    const off = scroll % 40;
+    for (let y = off - 40; y < H; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    for (let x = 50; x < W; x += 50) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (const gt of gates) {
+      const col = gt.st === 1 ? '#3fdc8e' : gt.st === 2 ? '#ff5f5f' : '#ffb84a';
+      g.setLineDash([4, 5]); g.strokeStyle = col; g.globalAlpha = 0.6; g.beginPath(); g.moveTo(gt.cx - gap / 2, gt.y); g.lineTo(gt.cx + gap / 2, gt.y); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+      g.fillStyle = col; g.fillRect(gt.cx - gap / 2 - 5, gt.y - 13, 10, 26); g.fillRect(gt.cx + gap / 2 - 5, gt.y - 13, 10, 26);
+    }
+    g.save(); g.translate(px, planeY); g.rotate(clamp(vx / 900, -0.35, 0.35));
+    g.fillStyle = '#45d2e4'; g.beginPath();
+    g.moveTo(0, -18); g.lineTo(3, -6); g.lineTo(15, 2); g.lineTo(15, 5); g.lineTo(3, 2); g.lineTo(2, 10); g.lineTo(6, 14); g.lineTo(-6, 14); g.lineTo(-2, 10); g.lineTo(-3, 2); g.lineTo(-15, 5); g.lineTo(-15, 2); g.lineTo(-3, -6); g.closePath(); g.fill();
+    g.restore();
+    if (rate) { g.strokeStyle = '#2a4250'; g.beginPath(); g.moveTo(W / 2, H - 14); g.lineTo(W / 2, H - 4); g.stroke(); g.fillStyle = '#e366d8'; g.fillRect(clamp(pad.x, 0, W) - 2, H - 12, 4, 8); }
+  }
+  c.raf(t => {
+    if (last == null) last = t; const dt = Math.min(0.05, (t - last) / 1000); last = t; elapsed += dt;
+    const speed = 150 + 90 * (elapsed / DUR) + (o.diff === 'hard' ? 40 : 0);
+    scroll += speed * dt; dist += speed * dt;
+    if (dist >= spacing && elapsed < DUR - 2.2) { dist = 0; spawn(); }
+    let defl = null; if (keyL || keyR) defl = (keyR ? 1 : 0) - (keyL ? 1 : 0);
+    if (rate) { if (defl === null) defl = clamp((pad.x - W / 2) / (W / 2) * 1.35, -1, 1); vx += (defl * 290 - vx) * Math.min(1, dt * 6); }
+    else if (defl !== null) vx += (defl * 290 - vx) * Math.min(1, dt * 6);
+    else vx += (clamp((pad.x - px) * 5, -330, 330) - vx) * Math.min(1, dt * 8);
+    px = clamp(px + vx * dt, 14, W - 14);
+    for (const gt of gates) {
+      gt.y += speed * dt;
+      if (gt.st === 0 && gt.y >= planeY) { if (Math.abs(px - gt.cx) <= gap / 2 - 9) { gt.st = 1; passed++; } else { gt.st = 2; missed++; } hud.set('pass', passed); hud.set('miss', missed); }
+    }
+    gates = gates.filter(gt => gt.y < H + 30);
+    draw();
+    hud.set('time', Math.max(0, DUR - elapsed).toFixed(0) + ' с');
+    if (elapsed >= DUR) {
+      const tot = passed + missed;
+      done({ score: tot ? passed / tot * 100 : 0, lines: [['Ворот пройдено', `${passed} из ${tot}`], ['Промахи', missed], ['Управление', rate ? 'скорость (ручка)' : 'положение'], ['Сложность', { easy: 'лёгкая', norm: 'обычная', hard: 'высокая' }[o.diff]]],
+        note: 'Смотрите не на самолёт, а на следующие одни-двое ворот: так движение получается плавным, без раскачки.' });
+      return false;
+    }
+  });
+}
+
+/* ===================================================================
+   9. Control: two instruments (hand + feet)
+   =================================================================== */
+function mkDist(amp) {
+  const comps = [[0.08, 0.13, 0.55], [0.16, 0.26, 0.3], [0.3, 0.45, 0.15]].map(([a, b, w]) => ({ f: a + Math.random() * (b - a), p: Math.random() * Math.PI * 2, w }));
+  return t => comps.reduce((s, k) => s + k.w * Math.sin(2 * Math.PI * k.f * t + k.p), 0) * amp;
+}
+function runControl(stage, o, c, done) {
+  const ped = o.pedal;
+  const W = 400, H = ped ? 470 : 380; const [cv, g] = makeCanvas(W, H);
+  const rate = o.ctrl === 'rate';
+  const hud = makeHud(ped ? [['time', 'Осталось'], ['a', 'Шар в центре'], ['b', 'Педали']] : [['time', 'Осталось'], ['a', 'Шар в центре']]);
+  const pl = h('button', {}, '◀ Левая педаль (A)'), pr = h('button', {}, 'Правая педаль (D) ▶');
+  stage.append(hud, h('div', { class: 'cv-wrap' }, cv));
+  if (ped) stage.append(h('div', { class: 'pedals' }, pl, pr));
+  stage.append(h('p', { class: 'tip' }, (rate ? 'Курсор работает как ручка: отклонение от центра двигает шар. ' : 'Шар уводит ветром — двигайте курсор, чтобы вернуть шар в центр. ') + (ped ? 'Нижний шар держите в зоне клавишами A / D или стрелками ← →. На телефоне: одним пальцем водите по прибору, другим жмите педали.' : 'На телефоне водите пальцем по прибору.')));
+  const cx = 200, cy = 180, R = 150, zone = 30, DUR = 60;
+  const dx = mkDist(120), dy = mkDist(110), dp = mkDist(130);
+  let ux = 0, uy = 0, p = 0, keyL = false, keyR = false, last = null, el = 0, inA = 0, inB = 0;
+  const ptr = makePad(cv, c, { x0: cx, y0: cy, spring: rate, gain: rate ? 1.4 : 1.15 });
+  const setKey = (side, v) => { if (side < 0) keyL = v; else keyR = v; pl.classList.toggle('on', keyL); pr.classList.toggle('on', keyR); };
+  c.on(document, 'keydown', e => { if (e.code === 'KeyA' || e.code === 'ArrowLeft') { setKey(-1, true); e.preventDefault(); } if (e.code === 'KeyD' || e.code === 'ArrowRight') { setKey(1, true); e.preventDefault(); } });
+  c.on(document, 'keyup', e => { if (e.code === 'KeyA' || e.code === 'ArrowLeft') setKey(-1, false); if (e.code === 'KeyD' || e.code === 'ArrowRight') setKey(1, false); });
+  [[pl, -1], [pr, 1]].forEach(([b, s]) => { c.on(b, 'pointerdown', e => { e.preventDefault(); setKey(s, true); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => c.on(b, ev, () => setKey(s, false))); });
+  c.raf(t => {
+    if (last == null) last = t; const dt = Math.min(0.05, (t - last) / 1000); last = t; el += dt;
+    const k = 0.55 + 0.6 * (el / DUR);
+    if (rate) { ux = clamp(ux + (ptr.x - cx) / 150 * 230 * dt, -260, 260); uy = clamp(uy + (ptr.y - cy) / 150 * 230 * dt, -260, 260); }
+    else { ux = ptr.x - cx; uy = ptr.y - cy; }
+    let bx = dx(el) * k + ux, by = dy(el) * k + uy;
+    const dd = Math.hypot(bx, by); if (dd > R - 12) { bx *= (R - 12) / dd; by *= (R - 12) / dd; }
+    if (Math.hypot(bx, by) < zone) inA += dt;
+    p = clamp(p + ((keyR ? 1 : 0) - (keyL ? 1 : 0)) * 190 * dt, -260, 260);
+    const bp = clamp(dp(el) * k + p, -170, 170);
+    if (Math.abs(bp) < 24) inB += dt;
+    // draw
+    g.fillStyle = '#071017'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#243440'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 1; g.strokeStyle = '#1a2a34';
+    for (const r of [60, 100]) { g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); }
+    g.beginPath(); g.moveTo(cx - R, cy); g.lineTo(cx + R, cy); g.moveTo(cx, cy - R); g.lineTo(cx, cy + R); g.stroke();
+    const inside = Math.hypot(bx, by) < zone;
+    g.strokeStyle = inside ? '#3fdc8e' : '#45d2e4'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, zone, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = inside ? '#3fdc8e' : '#ffb84a'; g.beginPath(); g.arc(cx + bx, cy + by, 11, 0, Math.PI * 2); g.fill();
+    if (ped) {
+      const yb = 412;
+      g.fillStyle = '#111a21'; g.fillRect(20, yb - 16, 360, 32); g.strokeStyle = '#243440'; g.strokeRect(20, yb - 16, 360, 32);
+      const inb = Math.abs(bp) < 24;
+      g.strokeStyle = inb ? '#3fdc8e' : '#45d2e4'; g.lineWidth = 2; g.strokeRect(200 - 24, yb - 16, 48, 32); g.lineWidth = 1;
+      g.fillStyle = inb ? '#3fdc8e' : '#ffb84a'; g.beginPath(); g.arc(200 + bp, yb, 10, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#8fa3ad'; g.font = '11px "B612 Mono", monospace'; g.textAlign = 'center'; g.fillText('ПЕДАЛИ', 200, yb + 34);
+    }
+    hud.set('time', Math.max(0, DUR - el).toFixed(0) + ' с'); hud.set('a', Math.round(inA / el * 100) + ' %'); if (ped) hud.set('b', Math.round(inB / el * 100) + ' %');
+    if (el >= DUR) {
+      const a = inA / el * 100, b = inB / el * 100;
+      const lines = [['Шар в центре', Math.round(a) + ' % времени']]; if (ped) lines.push(['Педали в зоне', Math.round(b) + ' % времени']);
+      lines.push(['Управление', rate ? 'скорость (ручка)' : 'положение']);
+      done({ score: ped ? (a + b) / 2 : a, lines, note: 'Ветер усиливается к концу минуты. Делайте маленькие ранние поправки, а не большие поздние.' });
+      return false;
+    }
+  });
+}
+
+/* ===================================================================
+   10. Mental maths
+   =================================================================== */
+const MATH_GENS = [
+  () => { const a = rnd(12, 99), b = rnd(3, 9); return { q: `${a} × ${b} = ?`, a: a * b }; },
+  () => { const b = rnd(3, 12), q = rnd(12, 95); return { q: `${b * q} ÷ ${b} = ?`, a: q }; },
+  () => { const a = rnd(1200, 9800), b = rnd(300, 4800); if (Math.random() < 0.5) return { q: `${num(a)} + ${num(b)} = ?`, a: a + b }; const x = Math.max(a, b), y = Math.min(a, b); return { q: `${num(x)} − ${num(y)} = ?`, a: x - y }; },
+  () => { const p = pick([5, 10, 15, 20, 25, 30, 40, 60, 75]), N = rnd(4, 40) * 20; return { q: `${p} % от ${num(N)} = ?`, a: p * N / 100 }; },
+  () => { const f = pick([[1, 4], [3, 4], [1, 3], [2, 3], [3, 5], [2, 5]]); const N = f[1] * rnd(6, 60); return { q: `${f[0]}/${f[1]} от ${num(N)} = ?`, a: f[0] * N / f[1] }; },
+  () => { const s = rnd(2, 8) * 60, t = pick([10, 15, 20, 25, 30, 40, 45, 50, 75, 90]); return { q: `Путевая скорость ${s} kt. Какое расстояние самолёт пролетит за ${t} мин?`, a: s * t / 60, u: 'NM' }; },
+  () => { const s = rnd(2, 8) * 60, t = pick([10, 15, 20, 30, 40, 45, 50, 70, 80, 90]); return { q: `До точки ${s * t / 60} NM, путевая скорость ${s} kt. Сколько минут лететь?`, a: t, u: 'мин' }; },
+  () => { const s = rnd(2, 8) * 60, t = pick([10, 15, 20, 30, 40, 45, 90]); return { q: `За ${t} мин самолёт пролетел ${s * t / 60} NM. Какова путевая скорость?`, a: s, u: 'kt' }; },
+  () => { const r = rnd(2, 6) * 600, t = rnd(2, 18) * 5; return { q: `Расход топлива ${num(r)} кг/ч. Сколько топлива уйдёт за ${t} мин?`, a: r * t / 60, u: 'кг' }; },
+  () => { const pairs = []; for (const r of [500, 800, 1000, 1200, 1500, 2000]) for (let m = 3; m <= 20; m++) { const d = r * m; if (d % 1000 === 0 && d <= 28000) pairs.push([r, m, d]); } const [r, m, d] = pick(pairs); const from = rnd(3, (400 - d / 100) / 10) * 10; return { q: `Набор с FL${pad(from, 3)} до FL${pad(from + d / 100, 3)} с вертикальной скоростью ${num(r)} ft/min. Сколько минут займёт набор?`, a: m, u: 'мин' }; },
+  () => { const f = rnd(20, 39) * 10, t = rnd(3, 10) * 10; return { q: `Снижение с FL${pad(f, 3)} до FL${pad(t, 3)} по правилу «3 NM на каждые 1000 ft». За сколько миль начать снижение?`, a: 3 * (f - t) / 10, u: 'NM' }; },
+  () => { const dep = rnd(0, 23) * 60 + rnd(0, 59), dur = rnd(40, 250); return { q: `Вылет в ${hm(dep)} UTC, время в полёте ${Math.floor(dur / 60)} ч ${dur % 60} мин. Время посадки?`, a: (dep + dur) % 1440, fmt: 'time' }; },
+];
+function numOptions(a, fmt) {
+  let cands;
+  if (fmt === 'time') cands = [10, -10, 60, -60, 5, -5, 20, -20, 30].map(d => ((a + d) % 1440 + 1440) % 1440);
+  else {
+    const m = a >= 2000 ? pick([100, 50, 10]) : a >= 200 ? pick([10, 20, 5]) : a >= 40 ? pick([2, 5, 10]) : pick([1, 2, 3]);
+    cands = [a + m, a - m, a + 2 * m, a - 2 * m, a + 3 * m];
+    const s = String(a); if (s.length >= 2 && s[s.length - 1] !== s[s.length - 2] && !(s.length === 2 && s[1] === '0')) cands.push(+(s.slice(0, -2) + s[s.length - 1] + s[s.length - 2]));
+    cands = cands.filter(v => v > 0);
+  }
+  const set = [a]; for (const v of shuffle(cands)) { if (set.length >= 4) break; if (!set.includes(v)) set.push(v); }
+  let k = 1; while (set.length < 4) { if (!set.includes(a + k)) set.push(a + k); k++; }
+  const arr = shuffle(set); return { arr, correct: arr.indexOf(a) };
+}
+function runMath(stage, o, c, done) {
+  const N = +o.n, T = +o.time; let i = 0, right = 0, timeouts = 0; const times = []; let lastGen = -1;
+  const hud = makeHud([['n', 'Вопрос'], ['ok', 'Верно']]);
+  const box = h('div', { class: 'qbox' });
+  stage.append(hud, box); hud.set('ok', 0);
+  const next = () => {
+    if (i >= N) return finish();
+    i++; hud.set('n', `${i}/${N}`);
+    let gi; do { gi = rnd(0, MATH_GENS.length - 1); } while (gi === lastGen); lastGen = gi;
+    const p = MATH_GENS[gi](); const { arr, correct } = numOptions(p.a, p.fmt);
+    const label = v => p.fmt === 'time' ? hm(v) : num(v) + (p.u ? ' ' + p.u : '');
+    askMC(box, c, { prompt: p.q, options: arr.map(label), correct, time: T }, (ok, idx, ms) => { if (ok) right++; if (idx < 0) timeouts++; times.push(ms / 1000); hud.set('ok', right); next(); });
+  };
+  function finish() {
+    done({ score: right / N * 100, lines: [['Верно', `${right} из ${N}`], ['Не успели', timeouts], ['Среднее время ответа', mean(times).toFixed(1) + ' с'], ['Лимит на вопрос', T + ' с']],
+      note: 'Полезно знать наизусть: 60 kt = 1 NM в минуту; 3 NM на 1000 ft снижения; 1 ч = 60 мин, поэтому «кг/ч × мин ÷ 60».' });
+  }
+  next();
+}
+
+/* ===================================================================
+   11. Spatial orientation
+   =================================================================== */
+function drawND(g, hdg, rel, dist) {
+  const cx = 150, cy = 155, R = 118;
+  g.fillStyle = '#071017'; g.fillRect(0, 0, 300, 300);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let d = 0; d < 360; d += 5) {
+    const a = (d - hdg) * Math.PI / 180, s = Math.sin(a), co = -Math.cos(a);
+    const len = d % 10 === 0 ? 12 : 6;
+    g.strokeStyle = '#e3ecf0'; g.lineWidth = d % 30 === 0 ? 2 : 1;
+    g.beginPath(); g.moveTo(cx + s * R, cy + co * R); g.lineTo(cx + s * (R - len), cy + co * (R - len)); g.stroke();
+    if (d % 30 === 0) {
+      const lab = { 0: 'N', 90: 'E', 180: 'S', 270: 'W' }[d] || String(d / 10);
+      g.save(); g.translate(cx + s * (R - 27), cy + co * (R - 27)); g.rotate(a);
+      g.fillStyle = /[NESW]/.test(lab) ? '#45d2e4' : '#e3ecf0'; g.font = '700 15px "B612 Mono", monospace'; g.fillText(lab, 0, 0); g.restore();
+    }
+  }
+  // lubber + heading box
+  g.fillStyle = '#ffb84a'; g.beginPath(); g.moveTo(cx, cy - R + 2); g.lineTo(cx - 7, cy - R - 10); g.lineTo(cx + 7, cy - R - 10); g.closePath(); g.fill();
+  g.fillStyle = '#071017'; g.strokeStyle = '#e3ecf0'; g.lineWidth = 1.5; g.fillRect(cx - 26, 4, 52, 22); g.strokeRect(cx - 26, 4, 52, 22);
+  g.fillStyle = '#3fdc8e'; g.font = '700 16px "B612 Mono", monospace'; g.fillText(fmtHdg(hdg), cx, 16);
+  // beacon
+  const ra = rel * Math.PI / 180, bx = cx + Math.sin(ra) * dist, by = cy - Math.cos(ra) * dist;
+  g.strokeStyle = '#e366d8'; g.lineWidth = 2; g.beginPath();
+  for (let k = 0; k < 6; k++) { const an = Math.PI / 3 * k; const x = bx + Math.cos(an) * 9, y = by + Math.sin(an) * 9; k ? g.lineTo(x, y) : g.moveTo(x, y); }
+  g.closePath(); g.stroke(); g.fillStyle = '#e366d8'; g.beginPath(); g.arc(bx, by, 2, 0, Math.PI * 2); g.fill();
+  g.font = '600 11px "B612 Mono", monospace'; g.fillText('VOR', bx, by + 18);
+  // own aircraft
+  g.strokeStyle = '#ffb84a'; g.lineWidth = 3; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(cx, cy - 14); g.lineTo(cx, cy + 14); g.moveTo(cx - 13, cy - 2); g.lineTo(cx + 13, cy - 2); g.moveTo(cx - 6, cy + 12); g.lineTo(cx + 6, cy + 12); g.stroke(); g.lineCap = 'butt';
+}
+function genND() {
+  const hdg = rnd(0, 35) * 10, rel = pick([30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330]);
+  const brg = (hdg + rel) % 360;
+  const [cv, g] = makeCanvas(300, 300, 'fig'); drawND(g, hdg, rel, rnd(60, 88));
+  const mc = uniqOpts(fmtHdg(brg), [fmtHdg(hdg - rel), fmtHdg(brg + 180), fmtHdg(brg + 90), fmtHdg(brg - 90), fmtHdg(rel)]);
+  return { prompt: 'Магнитный пеленг НА маяк VOR (QDM)? Шкала повёрнута «курсом вверх».', figure: cv, options: mc.options.map(s => s + '°'), correct: mc.correct };
+}
+function drawADI(g, pitch, bank) {
+  const S = 260, cx = 130, cy = 130, R = 112, k = 4, hy = pitch * k;
+  g.fillStyle = '#071017'; g.fillRect(0, 0, S, S);
+  g.save(); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.clip();
+  g.translate(cx, cy); g.rotate(-bank * Math.PI / 180);
+  g.fillStyle = '#2d78c8'; g.fillRect(-300, -300, 600, 300 + hy);
+  g.fillStyle = '#87562a'; g.fillRect(-300, hy, 600, 300);
+  g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath(); g.moveTo(-300, hy); g.lineTo(300, hy); g.stroke();
+  g.fillStyle = '#ffffff'; g.font = '600 10px "B612 Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 1.5;
+  for (const p of [-20, -10, 10, 20]) { const y = hy - p * k, half = Math.abs(p) === 10 ? 26 : 38; g.beginPath(); g.moveTo(-half, y); g.lineTo(half, y); g.stroke(); g.fillText(String(Math.abs(p)), -half - 12, y); g.fillText(String(Math.abs(p)), half + 12, y); }
+  for (const p of [-15, -5, 5, 15]) { const y = hy - p * k; g.beginPath(); g.moveTo(-12, y); g.lineTo(12, y); g.stroke(); }
+  g.lineWidth = 2;
+  for (const a of [-60, -45, -30, -20, -10, 10, 20, 30, 45, 60]) { const ar = a * Math.PI / 180, l = Math.abs(a) % 30 === 0 ? 14 : 8; g.beginPath(); g.moveTo(Math.sin(ar) * (R - 2), -Math.cos(ar) * (R - 2)); g.lineTo(Math.sin(ar) * (R - 2 - l), -Math.cos(ar) * (R - 2 - l)); g.stroke(); }
+  g.beginPath(); g.moveTo(0, -R + 2); g.lineTo(-7, -R + 14); g.lineTo(7, -R + 14); g.closePath(); g.fill();
+  g.restore();
+  g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(cx, cy - R + 28); g.lineTo(cx - 7, cy - R + 16); g.lineTo(cx + 7, cy - R + 16); g.closePath(); g.fill();
+  g.strokeStyle = '#ffd23f'; g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(cx - 72, cy); g.lineTo(cx - 28, cy); g.lineTo(cx - 28, cy + 11); g.moveTo(cx + 72, cy); g.lineTo(cx + 28, cy); g.lineTo(cx + 28, cy + 11); g.stroke();
+  g.fillStyle = '#ffd23f'; g.fillRect(cx - 4, cy - 4, 8, 8); g.lineCap = 'butt';
+  g.strokeStyle = '#2a3b46'; g.lineWidth = 7; g.beginPath(); g.arc(cx, cy, R + 3, 0, Math.PI * 2); g.stroke();
+}
+function genADI() {
+  const P = [[1, 'набор высоты'], [0, 'горизонтальный полёт'], [-1, 'снижение']], B = [[-1, 'крен влево'], [0, 'без крена'], [1, 'крен вправо']];
+  const all = []; P.forEach(p => B.forEach(b => all.push({ p: p[0], b: b[0], t: cap(p[1] + ', ' + b[1]) })));
+  const tgt = pick(all);
+  const pitch = tgt.p * rnd(6, 12), bank = tgt.b * pick([15, 20, 30, 45]);
+  const [cv, g] = makeCanvas(260, 260, 'fig'); drawADI(g, pitch, bank);
+  const near = all.filter(x => x !== tgt && (x.p === tgt.p || x.b === tgt.b));
+  const others = shuffle(near).slice(0, 2); others.push(pick(all.filter(x => x !== tgt && !others.includes(x))));
+  const opts = shuffle([tgt, ...others]);
+  return { prompt: 'Что делает самолёт по авиагоризонту?', figure: cv, options: opts.map(x => x.t), correct: opts.indexOf(tgt), txt: true };
+}
+/* mental rotation shapes */
+const keyOf = (x, y) => x + ',' + y;
+function randShape(n) { const cells = [[0, 0]]; const s = new Set(['0,0']); let guard = 0; while (cells.length < n && guard++ < 500) { const [x, y] = pick(cells); const [dx, dy] = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]); const nx = x + dx, ny = y + dy; if (!s.has(keyOf(nx, ny)) && Math.abs(nx) <= 2 && Math.abs(ny) <= 2) { s.add(keyOf(nx, ny)); cells.push([nx, ny]); } } return cells; }
+function normShape(cells) { const mx = Math.min(...cells.map(c => c[0])), my = Math.min(...cells.map(c => c[1])); return cells.map(([x, y]) => [x - mx, y - my]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(c => c.join(',')).join(';'); }
+const rot90 = cells => cells.map(([x, y]) => [-y, x]);
+const mirrorS = cells => cells.map(([x, y]) => [-x, y]);
+function rotations(cells) { const out = []; let c = cells; for (let i = 0; i < 4; i++) { out.push(normShape(c)); c = rot90(c); } return out; }
+function isChiral(cells) { const r = rotations(cells); return !rotations(mirrorS(cells)).some(x => r.includes(x)); }
+function sameFamily(a, b) { const ra = rotations(a).concat(rotations(mirrorS(a))); return rotations(b).some(x => ra.includes(x)); }
+function chiralShape(n) { let s; do { s = randShape(n); } while (s.length < n || !isChiral(s)); return s; }
+function shapeCanvas(cells, angle, size = 140, col = '#45d2e4') {
+  const [cv, g] = makeCanvas(size, size, 'fig');
+  const u = size / 8.2;
+  const mx = mean(cells.map(c => c[0])), my = mean(cells.map(c => c[1]));
+  g.fillStyle = '#0d171e'; g.fillRect(0, 0, size, size);
+  g.save(); g.translate(size / 2, size / 2); g.rotate(angle * Math.PI / 180);
+  g.fillStyle = col; g.strokeStyle = '#071017'; g.lineWidth = 2;
+  for (const [x, y] of cells) { const X = (x - mx) * u - u / 2, Y = (y - my) * u - u / 2; g.fillRect(X, Y, u, u); g.strokeRect(X, Y, u, u); }
+  // marker dot on first cell so orientation is unambiguous
+  const [fx, fy] = cells[0]; g.fillStyle = '#071017'; g.beginPath(); g.arc((fx - mx) * u, (fy - my) * u, u * 0.18, 0, Math.PI * 2); g.fill();
+  g.restore(); return cv;
+}
+function genRotation() {
+  const n = pick([5, 6, 6, 7]); const s = chiralShape(n);
+  let other; do { other = chiralShape(n); } while (sameFamily(s, other));
+  const angles = shuffle([45, 90, 135, 180, 225, 270, 315]);
+  const ref = shapeCanvas(s, 0, 150, '#ffb84a');
+  const opts = shuffle([{ ok: true, el: shapeCanvas(s, angles[0]) }, { el: shapeCanvas(mirrorS(s), angles[1]) }, { el: shapeCanvas(mirrorS(s), angles[2]) }, { el: shapeCanvas(other, angles[3]) }]);
+  return { prompt: 'Какая фигура — та же самая, только повёрнутая (не зеркальная)?', figure: ref, options: opts.map(x => x.el), correct: opts.findIndex(x => x.ok), visual: true };
+}
+function genTurn() {
+  const hdg = rnd(1, 36) * 10, amt = pick([30, 45, 60, 90, 120, 135, 150, 170, 200]), right = Math.random() < 0.5;
+  const ans = hdg + (right ? amt : -amt), other = hdg + (right ? -amt : amt);
+  const mc = uniqOpts(fmtHdg(ans), [fmtHdg(other), fmtHdg(ans + 10), fmtHdg(ans - 10), fmtHdg(ans + 180), fmtHdg(ans + 20)]);
+  return { prompt: `Курс ${fmtHdg(hdg)}°. Поворот ${right ? 'вправо' : 'влево'} на ${amt}°. Какой новый курс?`, options: mc.options.map(x => x + '°'), correct: mc.correct };
+}
+function genRecip() {
+  const hdg = rnd(1, 72) * 5; const ans = hdg + 180;
+  const mc = uniqOpts(fmtHdg(ans), [fmtHdg(ans + 10), fmtHdg(ans - 10), fmtHdg(hdg + 90), fmtHdg(hdg - 90), fmtHdg(ans + 20)]);
+  return { prompt: `Вы летите ОТ маяка с курсом ${fmtHdg(hdg)}°. Каким курсом вернуться обратно на маяк (без ветра)?`, options: mc.options.map(x => x + '°'), correct: mc.correct };
+}
+function runOrient(stage, o, c, done) {
+  const N = +o.n, T = +o.time; let i = 0, right = 0; const byType = {};
+  const gens = { nd: genND, adi: genADI, rot: genRotation, turn: () => Math.random() < 0.6 ? genTurn() : genRecip() };
+  const names = { nd: 'Пеленг по прибору', adi: 'Авиагоризонт', rot: 'Вращение фигур', turn: 'Курсы и развороты' };
+  const pool = o.type === 'mix' ? ['nd', 'adi', 'rot', 'turn'] : [o.type];
+  const hud = makeHud([['n', 'Вопрос'], ['ok', 'Верно']]);
+  const box = h('div', { class: 'qbox' }); stage.append(hud, box); hud.set('ok', 0);
+  let order = []; while (order.length < N) order = order.concat(shuffle(pool)); order = order.slice(0, N);
+  const next = () => {
+    if (i >= N) return finish();
+    const tp = order[i]; i++; hud.set('n', `${i}/${N}`);
+    const q = gens[tp](); q.time = T;
+    askMC(box, c, q, ok => { byType[tp] = byType[tp] || [0, 0]; byType[tp][1]++; if (ok) { right++; byType[tp][0]++; } hud.set('ok', right); next(); });
+  };
+  function finish() {
+    const lines = [['Верно', `${right} из ${N}`]];
+    Object.keys(byType).forEach(k => lines.push([names[k], `${byType[k][0]} / ${byType[k][1]}`]));
+    done({ score: right / N * 100, lines, note: 'Пеленг на маяк = курс + угол от носа до маяка (по часовой). Например, курс 300°, маяк справа под 90° → 300 + 90 = 390 − 360 = 030°.' });
+  }
+  next();
+}
+
+/* ===================================================================
+   12. Multitasking
+   =================================================================== */
+function runMulti(stage, o, c, done) {
+  const DUR = +o.dur, W = 400, H = 280; const [cv, g] = makeCanvas(W, H);
+  const hud = makeHud([['time', 'Осталось'], ['trk', 'Слежение'], ['lmp', 'Лампы'], ['mth', 'Примеры']]);
+  const lamps = [0, 1, 2, 3].map(i => h('button', { class: 'lampbtn', 'aria-label': 'Лампа ' + (i + 1) }, h('i'), h('kbd', {}, String(i + 1))));
+  const mathQ = h('div', { class: 'mt-q' }, '…');
+  const mbar = h('div', { class: 'tbar' }, h('i'));
+  const bT = h('button', { class: 'btn' }, 'Верно ', h('kbd', {}, 'Z')), bF = h('button', { class: 'btn' }, 'Неверно ', h('kbd', {}, 'X'));
+  stage.append(hud, h('div', { class: 'multi' },
+    h('div', { class: 'cv-wrap' }, cv, h('p', { class: 'tip', style: { marginTop: '8px' } }, 'Держите перекрестие внутри движущегося круга (мышь или палец по полю).')),
+    h('div', { class: 'mt-side' },
+      h('div', { class: 'mt-block' }, h('div', { class: 'mt-label' }, 'Загорелась КРАСНАЯ — нажмите её номер. Жёлтые не трогайте.'), h('div', { class: 'lamps' }, lamps)),
+      h('div', { class: 'mt-block' }, h('div', { class: 'mt-label' }, 'Пример решён верно?'), mathQ, mbar, h('div', { class: 'mt-btns' }, bT, bF)))));
+  const LS = [null, null, null, null], LT = [null, null, null, null]; const L = { hit: 0, miss: 0, fa: 0, reds: 0 };
+  const M = { ok: 0, bad: 0, miss: 0, n: 0 }; let curM = null, mTid = null;
+  let inT = 0, el = 0, last = null;
+  const fx = mkDist(150), fy = mkDist(95);
+  const paint = i => { lamps[i].classList.toggle('red', LS[i] === 'red'); lamps[i].classList.toggle('amber', LS[i] === 'amber'); };
+  const pct = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
+  const upd = () => { hud.set('lmp', `${L.hit}/${L.reds}`); hud.set('mth', `${M.ok}/${M.n}`); };
+  function scheduleLamp() {
+    c.timeout(() => {
+      const free = [0, 1, 2, 3].filter(i => !LS[i]);
+      if (free.length) {
+        const i = pick(free), red = Math.random() < 0.7; LS[i] = red ? 'red' : 'amber'; if (red) L.reds++; paint(i); upd();
+        LT[i] = c.timeout(() => { if (LS[i] === 'red') L.miss++; LS[i] = null; paint(i); upd(); }, 2600);
+      }
+      scheduleLamp();
+    }, rnd(1700, 4000));
+  }
+  function lampPress(i) {
+    if (LS[i] === 'red') { L.hit++; clearTimeout(LT[i]); LS[i] = null; paint(i); }
+    else { L.fa++; lamps[i].classList.add('err'); c.timeout(() => lamps[i].classList.remove('err'), 300); }
+    upd();
+  }
+  function nextMath() {
+    let a = rnd(11, 69), b = rnd(6, 39); const plus = Math.random() < 0.6; if (!plus && b > a) [a, b] = [b, a];
+    const r = plus ? a + b : a - b; const truth = Math.random() < 0.5; const shown = truth ? r : r + pick([-10, -2, -1, 1, 2, 10]);
+    curM = { truth }; M.n++; mathQ.className = 'mt-q'; mathQ.textContent = `${a} ${plus ? '+' : '−'} ${b} = ${shown}`; upd();
+    const bi = mbar.firstChild; bi.style.transition = 'none'; bi.style.transform = 'scaleX(1)';
+    requestAnimationFrame(() => requestAnimationFrame(() => { bi.style.transition = 'transform 6s linear'; bi.style.transform = 'scaleX(0)'; }));
+    mTid = c.timeout(() => { M.miss++; curM = null; mathQ.className = 'mt-q bad'; mathQ.textContent = 'не успели'; c.timeout(nextMath, rnd(900, 2000)); }, 6000);
+  }
+  function mathAns(v) {
+    if (!curM) return; clearTimeout(mTid);
+    const ok = v === curM.truth; ok ? M.ok++ : M.bad++; curM = null;
+    mathQ.className = 'mt-q ' + (ok ? 'ok' : 'bad'); mathQ.textContent = ok ? 'верно' : 'ошибка'; upd();
+    const bi = mbar.firstChild; bi.style.transition = 'none'; bi.style.transform = 'scaleX(0)';
+    c.timeout(nextMath, rnd(900, 2000));
+  }
+  lamps.forEach((b, i) => c.on(b, 'pointerdown', e => { e.preventDefault(); lampPress(i); }));
+  c.on(bT, 'click', () => mathAns(true)); c.on(bF, 'click', () => mathAns(false));
+  c.on(document, 'keydown', e => {
+    const m = /^(?:Digit|Numpad)([1-4])$/.exec(e.code); if (m) { e.preventDefault(); if (!e.repeat) lampPress(+m[1] - 1); return; }
+    if (e.code === 'KeyZ') { e.preventDefault(); mathAns(true); } else if (e.code === 'KeyX') { e.preventDefault(); mathAns(false); }
+  });
+  const ptr = makePad(cv, c, { x0: W / 2, y0: H / 2, gain: 1.2 });
+  const TR = 30;
+  c.raf(t => {
+    if (last == null) last = t; const dt = Math.min(0.05, (t - last) / 1000); last = t; el += dt;
+    const tx = clamp(W / 2 + fx(el), TR, W - TR), ty = clamp(H / 2 + fy(el), TR, H - TR);
+    const inside = Math.hypot(ptr.x - tx, ptr.y - ty) < TR; if (inside) inT += dt;
+    g.fillStyle = '#071017'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#12232e'; g.lineWidth = 1; for (let x = 40; x < W; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let y = 40; y < H; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    g.strokeStyle = inside ? '#3fdc8e' : '#45d2e4'; g.lineWidth = 2.5; g.beginPath(); g.arc(tx, ty, TR, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = '#ffb84a'; g.lineWidth = 2; const X = clamp(ptr.x, 0, W), Y = clamp(ptr.y, 0, H);
+    g.beginPath(); g.moveTo(X - 10, Y); g.lineTo(X - 3, Y); g.moveTo(X + 3, Y); g.lineTo(X + 10, Y); g.moveTo(X, Y - 10); g.lineTo(X, Y - 3); g.moveTo(X, Y + 3); g.lineTo(X, Y + 10); g.stroke();
+    hud.set('time', Math.max(0, DUR - el).toFixed(0) + ' с'); hud.set('trk', Math.round(inT / el * 100) + ' %');
+    if (el >= DUR) {
+      const trk = inT / el * 100, lAcc = (L.reds + L.fa) ? L.hit / (L.reds + L.fa) * 100 : 100, mAcc = M.n ? M.ok / M.n * 100 : 100;
+      done({ score: (trk + lAcc + mAcc) / 3, lines: [['Слежение', Math.round(trk) + ' %'], ['Красные лампы', `${L.hit} из ${L.reds}`], ['Лишние нажатия', L.fa], ['Примеры верно', `${M.ok} из ${M.n}`], ['Примеры — ошибки', M.bad], ['Примеры — не успели', M.miss]],
+        note: `Итог — среднее трёх задач: слежение ${Math.round(trk)} %, лампы ${Math.round(lAcc)} %, примеры ${Math.round(mAcc)} %. Не «зависайте» на одной задаче: глаза по кругу — круг, лампы, пример.` });
+      return false;
+    }
+  });
+  upd(); scheduleLamp(); c.timeout(nextMath, 1500);
+}
+
+/* shared feedback line */
+function say(fb, text, good) { fb.className = 'fb ' + (good ? 'good' : 'badt'); fb.textContent = text; }
+function timedLoop(c, hud, limit, onEnd) {
+  const t0 = performance.now();
+  c.raf(() => { const left = limit - (performance.now() - t0) / 1000; hud.set('left', Math.max(0, left).toFixed(0) + ' с'); if (left <= 0) { onEnd(); return false; } });
+}
+
+/* ===================================================================
+   13. Manikin
+   =================================================================== */
+function drawManikin(g, W, H, front, inverted, leftShape) {
+  g.fillStyle = '#071017'; g.fillRect(0, 0, W, H);
+  g.save(); g.translate(W / 2, H / 2 + 6); if (inverted) g.rotate(Math.PI);
+  const suit = '#3b6fd1', skin = '#e8c9a0', hair = '#5a3a22';
+  g.fillStyle = '#9fb3c0'; g.fillRect(-19, 40, 13, 66); g.fillRect(6, 40, 13, 66);
+  g.strokeStyle = suit; g.lineWidth = 13; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(-24, -38); g.lineTo(-70, 14); g.moveTo(24, -38); g.lineTo(70, 14); g.stroke(); g.lineCap = 'butt';
+  g.fillStyle = suit; g.beginPath(); g.roundRect ? g.roundRect(-29, -50, 58, 96, 10) : g.rect(-29, -50, 58, 96); g.fill();
+  if (front) { g.fillStyle = '#ffffff'; for (const y of [-28, -8, 12]) { g.beginPath(); g.arc(0, y, 3.5, 0, Math.PI * 2); g.fill(); } }
+  else { g.strokeStyle = '#21407a'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -46); g.lineTo(0, 42); g.stroke(); g.fillStyle = '#21407a'; g.fillRect(-22, -36, 44, 40); }
+  g.fillStyle = skin; for (const x of [-72, 72]) { g.beginPath(); g.arc(x, 18, 8, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = '#ffb84a';
+  const shape = (kind, x) => { if (kind === 'c') { g.beginPath(); g.arc(x, 42, 14, 0, Math.PI * 2); g.fill(); } else g.fillRect(x - 13, 29, 26, 26); };
+  shape(leftShape, -72); shape(leftShape === 'c' ? 's' : 'c', 72);
+  if (front) {
+    g.fillStyle = skin; g.beginPath(); g.arc(0, -74, 23, 0, Math.PI * 2); g.fill();
+    g.fillStyle = hair; g.beginPath(); g.arc(0, -74, 23, Math.PI * 1.08, Math.PI * 1.92); g.closePath(); g.fill();
+    g.fillStyle = '#071017'; g.beginPath(); g.arc(-8, -74, 3.2, 0, Math.PI * 2); g.arc(8, -74, 3.2, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#071017'; g.lineWidth = 2.5; g.beginPath(); g.arc(0, -67, 8, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+  } else {
+    g.fillStyle = skin; g.beginPath(); g.arc(-23, -72, 5, 0, Math.PI * 2); g.arc(23, -72, 5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = hair; g.beginPath(); g.arc(0, -74, 23, 0, Math.PI * 2); g.fill();
+  }
+  g.restore();
+}
+function runManikin(stage, o, c, done) {
+  let ok = 0, bad = 0, cur = null; const rts = [];
+  const hud = makeHud([['left', 'Осталось'], ['ok', 'Верно'], ['bad', 'Ошибки']]);
+  const [cv, g] = makeCanvas(260, 300);
+  const q = h('div', { class: 'q-prompt', style: { textAlign: 'center' } });
+  const fb = h('div', { class: 'fb' });
+  const bL = h('button', { class: 'btn' }, h('kbd', {}, '←'), ' Левая рука'), bR = h('button', { class: 'btn' }, 'Правая рука ', h('kbd', {}, '→'));
+  bL.addEventListener('click', () => answer('L')); bR.addEventListener('click', () => answer('R'));
+  stage.append(hud, q, h('div', { class: 'cv-wrap', style: { width: 'min(100%,280px)' } }, cv), h('div', { class: 'two-btns' }, bL, bR), fb);
+  hud.set('ok', 0); hud.set('bad', 0);
+  function next() {
+    const front = Math.random() < 0.5, inv = o.inv && Math.random() < 0.5, left = pick(['c', 's']), target = pick(['c', 's']);
+    drawManikin(g, 260, 300, front, inv, left);
+    const side = left === target ? 'L' : 'R';
+    cur = { ans: front ? (side === 'L' ? 'R' : 'L') : side, t: performance.now() };
+    q.innerHTML = `В какой руке у человечка <b style="color:var(--amber)">${target === 'c' ? 'КРУГ' : 'КВАДРАТ'}</b>?`;
+  }
+  function answer(s) {
+    if (!cur) return;
+    if (s === cur.ans) { ok++; rts.push(performance.now() - cur.t); say(fb, 'Верно', true); }
+    else { bad++; say(fb, 'Ошибка: ' + (cur.ans === 'L' ? 'левая' : 'правая'), false); }
+    hud.set('ok', ok); hud.set('bad', bad); cur = null;
+    c.timeout(next, 160);
+  }
+  c.on(document, 'keydown', e => { if (e.repeat) return; if (e.code === 'ArrowLeft') { e.preventDefault(); answer('L'); } else if (e.code === 'ArrowRight') { e.preventDefault(); answer('R'); } });
+  timedLoop(c, hud, +o.time, () => {
+    const tot = ok + bad;
+    done({ score: ok - bad, lines: [['Верно', ok], ['Ошибки', bad], ['Точность', tot ? Math.round(ok / tot * 100) + ' %' : '—'], ['Медиана ответа', rts.length ? (median(rts) / 1000).toFixed(2) + ' с' : '—']],
+      note: 'Видно лицо — человечек смотрит на вас, и его правая рука у вас слева. Видна спина — его стороны совпадают с вашими. Переворот вверх ногами руку не меняет.' });
+  });
+  next();
+}
+
+/* ===================================================================
+   14. Symbol–digit coding
+   =================================================================== */
+const SYMS = [
+  '<circle cx="12" cy="12" r="8"/>', '<rect x="4" y="4" width="16" height="16"/>', '<path d="M12 3 21 20H3z"/>',
+  '<path d="M12 2 22 12 12 22 2 12z"/>', '<path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/>',
+  '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>', '<path d="M5 3l7 7 7-7 2 2-7 7 7 7-2 2-7-7-7 7-2-2 7-7-7-7z"/>',
+  '<path d="M3 15a9 9 0 0 1 18 0z"/>', '<circle cx="12" cy="12" r="7" fill="none" stroke="#1a1a1a" stroke-width="4"/>'];
+const symSvg = i => `<svg viewBox="0 0 24 24" fill="#1a1a1a" aria-hidden="true">${SYMS[i]}</svg>`;
+function runSDC(stage, o, c, done) {
+  const map = shuffle(range(0, 8)); // map[d-1] = symbol
+  let ok = 0, bad = 0, cur = -1, tq = 0, live = true; const rts = [];
+  const hud = makeHud([['left', 'Осталось'], ['ok', 'Верно'], ['bad', 'Ошибки']]);
+  const key = h('div', { class: 'keyrow' }, range(1, 9).map(d => h('div', {}, h('span', { html: symSvg(map[d - 1]) }), String(d))));
+  const curEl = h('div', { class: 'sdc-cur' }); const fb = h('div', { class: 'fb' });
+  const pad = h('div', { class: 'pad9' }, range(1, 9).map(d => { const b = h('button', {}, String(d)); b.addEventListener('click', () => answer(d)); return b; }));
+  stage.append(hud, key, curEl, pad, fb); hud.set('ok', 0); hud.set('bad', 0);
+  function next() { let s; do { s = rnd(0, 8); } while (s === cur); cur = s; curEl.innerHTML = symSvg(s); tq = performance.now(); }
+  function answer(d) {
+    if (!live) return;
+    if (map[d - 1] === cur) { ok++; rts.push(performance.now() - tq); say(fb, 'Верно', true); }
+    else { bad++; say(fb, `Ошибка: было ${map.indexOf(cur) + 1}`, false); }
+    hud.set('ok', ok); hud.set('bad', bad); next();
+  }
+  c.on(document, 'keydown', e => { const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code); if (m && !e.repeat) { e.preventDefault(); answer(+m[1]); } });
+  timedLoop(c, hud, +o.time, () => {
+    live = false; c.clear();
+    if (!o.recall) return finish(null);
+    stage.innerHTML = ''; const box = h('div', { class: 'qbox' });
+    stage.append(h('div', { class: 'round-label' }, 'ПРОВЕРКА ПАМЯТИ: КЛЮЧ СПРЯТАН'), box);
+    const qs = shuffle(range(1, 9)).slice(0, 4); let i = 0, rOk = 0;
+    const ask = () => {
+      if (i >= qs.length) return finish(rOk);
+      const d = qs[i++]; const mc = uniqOpts(String(d), range(1, 9).map(String));
+      askMC(box, c, { num: `ВОПРОС ${i} / ${qs.length}`, prompt: 'Какая цифра была у этого символа?', figure: h('div', { class: 'sdc-cur', html: symSvg(map[d - 1]) }), options: mc.options, correct: mc.correct, time: 10 }, r => { if (r) rOk++; ask(); });
+    };
+    ask();
+  });
+  function finish(rOk) {
+    const lines = [['Верно', ok], ['Ошибки', bad], ['В минуту', Math.round(ok / (+o.time / 60))], ['Медиана ответа', rts.length ? (median(rts) / 1000).toFixed(2) + ' с' : '—']];
+    if (rOk !== null) lines.push(['Вспомнили ключ', `${rOk} из 4`]);
+    done({ score: ok - bad, lines, note: 'Не сверяйтесь с ключом каждый раз: к середине теста пары «символ — цифра» запоминаются сами, и скорость растёт. Проверка в конце показывает, насколько вы их выучили.' });
+  }
+  next();
+}
+
+/* ===================================================================
+   15. Trail making
+   =================================================================== */
+function runTrail(stage, o, c, done) {
+  const LET = 'АБВГДЕЖЗИКЛМ'.split('');
+  let labels;
+  if (o.mode === 'A') labels = range(1, 25).map(String);
+  else { labels = []; for (let i = 0; i < 13; i++) { labels.push(String(i + 1)); if (i < 12) labels.push(LET[i]); } }
+  const cells = shuffle(range(0, 24));
+  const pos = labels.map((_, i) => { const k = cells[i], cx = k % 5, cy = Math.floor(k / 5); return { x: 11 + cx * 19.5 + (Math.random() * 7 - 3.5), y: 11 + cy * 19.5 + (Math.random() * 7 - 3.5) }; });
+  let idx = 0, errors = 0; const t0 = performance.now();
+  const hud = makeHud([['time', 'Время'], ['next', 'Найти'], ['err', 'Ошибки']]);
+  const box = h('div', { class: 'trail' });
+  const ns = 'http://www.w3.org/2000/svg'; const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none');
+  const pl = document.createElementNS(ns, 'polyline'); pl.setAttribute('fill', 'none'); pl.setAttribute('stroke', '#1f7a45'); pl.setAttribute('stroke-width', '0.7'); pl.setAttribute('stroke-linejoin', 'round'); svg.append(pl); box.append(svg);
+  const nodes = labels.map((lab, i) => {
+    const b = h('button', { class: 'tnode', style: { left: pos[i].x + '%', top: pos[i].y + '%' } }, lab);
+    b.addEventListener('click', () => press(i, b)); box.append(b); return b;
+  });
+  stage.append(hud, box, h('div', { class: 'stop-row' }, h('button', { class: 'btn', onclick: () => done(null) }, 'Прервать')));
+  hud.set('err', 0); hud.set('next', labels[0]);
+  function press(i, b) {
+    if (i === idx) {
+      b.classList.add('done'); idx++;
+      pl.setAttribute('points', pos.slice(0, idx).map(p => `${p.x},${p.y}`).join(' '));
+      if (idx >= labels.length) { const t = (performance.now() - t0) / 1000; return done({ score: t, lines: [['Время', t.toFixed(1) + ' с'], ['Ошибки', errors], ['Точек', labels.length], ['Вариант', o.mode === 'A' ? 'только цифры' : 'цифры и буквы']], note: o.mode === 'B' ? 'Вариант с чередованием — то же переключение, что в красно-синей таблице. Хороший ориентир — меньше 60 секунд без ошибок.' : 'Это разминка. Основной вариант — с чередованием цифр и букв.' }); }
+      hud.set('next', labels[idx]);
+    } else if (i > idx) { errors++; hud.set('err', errors); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); }
+  }
+  c.raf(() => { hud.set('time', ((performance.now() - t0) / 1000).toFixed(1)); });
+}
+
+/* ===================================================================
+   16. Stroop
+   =================================================================== */
+const STROOP = [['КРАСНЫЙ', '#ff5f5f', 'красный'], ['СИНИЙ', '#4d8dff', 'синий'], ['ЗЕЛЁНЫЙ', '#3fdc8e', 'зелёный'], ['ЖЁЛТЫЙ', '#ffd23f', 'жёлтый']];
+function runStroop(stage, o, c, done) {
+  const mixed = o.rule === 'mix';
+  let ok = 0, bad = 0, cur = null; const rtC = [], rtI = [];
+  const hud = makeHud([['left', 'Осталось'], ['ok', 'Верно'], ['bad', 'Ошибки']]);
+  const cue = h('div', { class: 'round-label', style: { fontSize: '15px' } });
+  const word = h('div', { class: 'stroop-word' }); const fb = h('div', { class: 'fb' });
+  const btns = h('div', { class: 'cbtns' }, STROOP.map((s, i) => { const b = h('button', {}, h('i', { style: { background: s[1] } }), h('span', {}, s[2]), h('kbd', {}, String(i + 1))); b.addEventListener('click', () => answer(i)); return b; }));
+  stage.append(hud, cue, word, btns, fb); hud.set('ok', 0); hud.set('bad', 0);
+  function next() {
+    const w = rnd(0, 3); const congr = Math.random() < 0.25; let k = w; if (!congr) do { k = rnd(0, 3); } while (k === w);
+    const rule = mixed && Math.random() < 0.4 ? 'word' : 'ink';
+    cue.textContent = rule === 'ink' ? 'ЦВЕТ БУКВ' : 'ЧТО НАПИСАНО'; cue.style.color = rule === 'ink' ? 'var(--cyan)' : 'var(--magenta)';
+    word.textContent = STROOP[w][0]; word.style.color = STROOP[k][1];
+    cur = { ans: rule === 'ink' ? k : w, congr, t: performance.now() };
+  }
+  function answer(i) {
+    if (!cur) return;
+    if (i === cur.ans) { ok++; (cur.congr ? rtC : rtI).push(performance.now() - cur.t); say(fb, 'Верно', true); }
+    else { bad++; say(fb, 'Ошибка', false); }
+    hud.set('ok', ok); hud.set('bad', bad); cur = null; word.textContent = ''; c.timeout(next, 180);
+  }
+  c.on(document, 'keydown', e => { const m = /^(?:Digit|Numpad)([1-4])$/.exec(e.code); if (m && !e.repeat) { e.preventDefault(); answer(+m[1] - 1); } });
+  timedLoop(c, hud, +o.time, () => {
+    const eff = rtC.length && rtI.length ? Math.round(median(rtI) - median(rtC)) : null;
+    done({ score: ok - bad, lines: [['Верно', ok], ['Ошибки', bad], ['Совпадающие, медиана', rtC.length ? Math.round(median(rtC)) + ' мс' : '—'], ['Несовпадающие, медиана', rtI.length ? Math.round(median(rtI)) + ' мс' : '—'], ['Эффект помехи', eff !== null ? eff + ' мс' : '—']],
+      note: 'Эффект помехи — насколько дольше вы отвечаете, когда слово и цвет не совпадают. Чем он меньше, тем лучше вы подавляете автоматическую реакцию.' });
+  });
+  next();
+}
+
+/* ===================================================================
+   17. N-back
+   =================================================================== */
+function runNBack(stage, o, c, done) {
+  const N = +o.n, total = 30 + N, step = +o.speed; const LETS = 'BCDFGHKLMNPRST'.split('');
+  const seq = []; for (let i = 0; i < total; i++) { if (i >= N && Math.random() < 0.3) seq.push(seq[i - N]); else { let l; do { l = pick(LETS); } while (i >= N && l === seq[i - N]); seq.push(l); } }
+  let i = -1, resp = false, hits = 0, miss = 0, fa = 0, targets = 0, tOn = 0; const rts = [];
+  const hud = makeHud([['n', 'Буква'], ['hit', 'Попадания'], ['fa', 'Ложные']]);
+  const card = h('div', { class: 'nb-card' }); const fb = h('div', { class: 'fb' });
+  const btn = h('button', { class: 'btn primary big-act' }, 'Совпадает ', h('kbd', {}, 'пробел'));
+  stage.append(hud, h('div', { class: 'round-label' }, `НАЖИМАЙТЕ, ЕСЛИ БУКВА ТА ЖЕ, ЧТО ${N} ${N === 1 ? 'ШАГ' : 'ШАГА'} НАЗАД`), card, btn, fb);
+  hud.set('hit', 0); hud.set('fa', 0);
+  const isT = k => k >= N && seq[k] === seq[k - N];
+  function show() {
+    if (i >= 0) { if (isT(i)) { targets++; if (!resp) { miss++; say(fb, 'Пропуск: было совпадение', false); } } }
+    i++; if (i >= total) return finish();
+    resp = false; card.className = 'nb-card'; card.textContent = seq[i]; tOn = performance.now(); hud.set('n', `${i + 1}/${total}`);
+    c.timeout(() => { card.textContent = ''; }, step - 450);
+    c.timeout(show, step);
+  }
+  function press() {
+    if (i < 0 || resp) return; resp = true;
+    if (isT(i)) { hits++; rts.push(performance.now() - tOn); card.className = 'nb-card hit'; say(fb, 'Верно', true); }
+    else { fa++; card.className = 'nb-card miss'; say(fb, 'Не было совпадения', false); }
+    hud.set('hit', hits); hud.set('fa', fa);
+  }
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
+  c.on(document, 'keydown', e => { if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) press(); } });
+  function finish() {
+    done({ score: targets ? clamp((hits - fa) / targets * 100, 0, 100) : 0, lines: [['Совпадений было', targets], ['Нашли', hits], ['Пропустили', miss], ['Ложные нажатия', fa], ['Медиана реакции', rts.length ? Math.round(median(rts)) + ' мс' : '—']],
+      note: 'Счёт = (попадания − ложные) ÷ всех совпадений. Проговаривайте про себя последние буквы: «K, P, K…» — и сдвигайте окошко на одну букву с каждым шагом.' });
+  }
+  c.timeout(show, 400);
+}
+
+/* ===================================================================
+   18. Instrument monitoring
+   =================================================================== */
+function runGauges(stage, o, c, done) {
+  const W = 420, H = 300; const [cv, g] = makeCanvas(W, H);
+  const NAMES = ['N1', 'EGT', 'OIL P', 'OIL T', 'FUEL', 'HYD'];
+  const G = NAMES.map((n, i) => ({ n, cx: 70 + (i % 3) * 140, cy: 80 + Math.floor(i / 3) * 150, v: 0.5, tgt: 0.5, rate: 1, mode: 'norm', tm: rnd(800, 2500) / 1000, te: 0, flash: 0 }));
+  const hud = makeHud([['time', 'Осталось'], ['hit', 'Замечено'], ['fa', 'Ложные']]);
+  stage.append(hud, h('div', { class: 'cv-wrap', style: { width: 'min(100%,460px)' } }, cv), h('p', { class: 'tip' }, 'Стрелка ушла в красную зону — коснитесь прибора (или клавиша 1–6). Жёлтая зона — ещё норма.'));
+  let el = 0, last = null, nextEv = rnd(25, 45) / 10, hits = 0, miss = 0, fa = 0, events = 0; const rts = [];
+  hud.set('hit', 0); hud.set('fa', 0);
+  const inRed = v => v > 0.86 || v < 0.14;
+  function ack(i) {
+    const gg = G[i];
+    if (gg.mode === 'fault' && inRed(gg.v)) { hits++; rts.push((el - gg.te) * 1000); gg.mode = 'norm'; gg.tgt = 0.5; gg.rate = 1.8; gg.flash = 0.35; }
+    else { fa++; gg.flash = -0.35; }
+    hud.set('hit', hits); hud.set('fa', fa);
+  }
+  c.on(cv, 'pointerdown', e => { e.preventDefault(); const p = canvasPoint(cv, e); const i = clamp(Math.floor(p.x / 140), 0, 2) + (p.y > 150 ? 3 : 0); ack(i); });
+  c.on(document, 'keydown', e => { const m = /^(?:Digit|Numpad)([1-6])$/.exec(e.code); if (m && !e.repeat) { e.preventDefault(); ack(+m[1] - 1); } });
+  const ang = v => Math.PI * 0.75 + v * Math.PI * 1.5;
+  function arc(gg, a, b, col, w) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(gg.cx, gg.cy, 50, ang(a), ang(b)); g.stroke(); }
+  c.raf(t => {
+    if (last == null) last = t; const dt = Math.min(0.05, (t - last) / 1000); last = t; el += dt;
+    if (el >= nextEv && el < +o.dur - 4) {
+      nextEv = el + rnd(30, 60) / 10;
+      const free = G.filter(x => x.mode === 'norm'); if (free.length) {
+        const gg = pick(free);
+        if (Math.random() < 0.72) { gg.mode = 'fault'; gg.tgt = Math.random() < 0.5 ? 0.95 : 0.05; gg.rate = 0.7; gg.te = 0; events++; }
+        else { gg.mode = 'lure'; gg.tgt = Math.random() < 0.5 ? 0.8 : 0.2; gg.rate = 1; gg.tm = 1.8; }
+      }
+    }
+    for (const gg of G) {
+      if (gg.mode === 'norm') { gg.tm -= dt; if (gg.tm <= 0) { gg.tgt = 0.36 + Math.random() * 0.28; gg.tm = rnd(8, 25) / 10; gg.rate = 1; } }
+      else if (gg.mode === 'lure') { gg.tm -= dt; if (gg.tm <= 0) { gg.mode = 'norm'; gg.tgt = 0.5; gg.tm = 1; } }
+      else if (gg.mode === 'fault') { if (inRed(gg.v)) { if (!gg.te) gg.te = el; else if (el - gg.te > 4) { miss++; gg.mode = 'norm'; gg.tgt = 0.5; gg.rate = 1.8; gg.flash = -0.6; } } }
+      gg.v += (gg.tgt - gg.v) * Math.min(1, dt * gg.rate) + (Math.random() - 0.5) * 0.004;
+      gg.v = clamp(gg.v, 0.01, 0.99);
+      if (gg.flash > 0) gg.flash = Math.max(0, gg.flash - dt); else if (gg.flash < 0) gg.flash = Math.min(0, gg.flash + dt);
+    }
+    g.fillStyle = '#071017'; g.fillRect(0, 0, W, H);
+    G.forEach((gg, i) => {
+      g.fillStyle = gg.flash > 0 ? '#123224' : gg.flash < 0 ? '#3a1717' : '#0d171e'; g.fillRect((i % 3) * 140 + 4, Math.floor(i / 3) * 150 + 4, 132, 142);
+      arc(gg, 0, 1, '#243440', 8); arc(gg, 0.14, 0.86, '#2f8f5f', 4); arc(gg, 0.14, 0.24, '#c99032', 4); arc(gg, 0.76, 0.86, '#c99032', 4); arc(gg, 0, 0.14, '#d24a4a', 4); arc(gg, 0.86, 1, '#d24a4a', 4);
+      const a = ang(gg.v); g.strokeStyle = '#e3ecf0'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(gg.cx, gg.cy); g.lineTo(gg.cx + Math.cos(a) * 42, gg.cy + Math.sin(a) * 42); g.stroke(); g.lineCap = 'butt';
+      g.fillStyle = '#e3ecf0'; g.beginPath(); g.arc(gg.cx, gg.cy, 4, 0, Math.PI * 2); g.fill();
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 13px "B612 Mono", monospace'; g.fillStyle = '#8fa3ad'; g.fillText(gg.n, gg.cx, gg.cy + 30);
+      g.font = '600 11px "B612 Mono", monospace'; g.fillStyle = '#5d717c'; g.fillText(String(i + 1), gg.cx, gg.cy + 62);
+    });
+    hud.set('time', Math.max(0, +o.dur - el).toFixed(0) + ' с');
+    if (el >= +o.dur) {
+      G.forEach(gg => { if (gg.mode === 'fault' && gg.te) miss++; });
+      done({ score: events ? clamp((hits - fa) / events * 100, 0, 100) : 0, lines: [['Отказов было', events], ['Замечено', hits], ['Пропущено', miss], ['Ложные нажатия', fa], ['Медиана реакции', rts.length ? (median(rts) / 1000).toFixed(2) + ' с' : '—']],
+        note: 'Пилоты сканируют приборы по кругу, не задерживаясь на одном. Не «ловите» жёлтую зону — нажатие засчитывается только в красной.' });
+      return false;
+    }
+  });
+}
+
+/* ===================================================================
+   19. Time-to-contact (speed estimation)
+   =================================================================== */
+function runTTC(stage, o, c, done) {
+  const W = 400, H = 240; const [cv, g] = makeCanvas(W, H);
+  const N = +o.n, LINE = 350; let trial = 0, state = 'idle', tr = null; const errs = []; let misses = 0;
+  const hud = makeHud([['n', 'Попытка'], ['last', 'Ошибка, мс'], ['avg', 'Средняя']]);
+  const fb = h('div', { class: 'fb' });
+  const btn = h('button', { class: 'btn primary big-act' }, 'Сейчас! ', h('kbd', {}, 'пробел'));
+  stage.append(hud, h('div', { class: 'cv-wrap' }, cv), btn, fb, h('p', { class: 'tip' }, 'Самолёт скрывается в облаке. Нажмите в тот момент, когда он, по-вашему, долетит до красной линии.'));
+  function plane(x, y, col) { g.save(); g.translate(x, y); g.rotate(Math.PI / 2); g.fillStyle = col; g.beginPath(); g.moveTo(0, -16); g.lineTo(3, -5); g.lineTo(13, 2); g.lineTo(13, 5); g.lineTo(3, 2); g.lineTo(2, 9); g.lineTo(6, 12); g.lineTo(-6, 12); g.lineTo(-2, 9); g.lineTo(-3, 2); g.lineTo(-13, 5); g.lineTo(-13, 2); g.lineTo(-3, -5); g.closePath(); g.fill(); g.restore(); }
+  function scene(px, showPlane, extra) {
+    g.fillStyle = '#071017'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#12232e'; g.lineWidth = 1; for (let x = 0; x < W; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    if (showPlane && px < tr.occ) plane(px, tr.y, '#45d2e4');
+    g.fillStyle = '#26343e'; g.fillRect(tr.occ, 18, W - tr.occ, H - 36);
+    g.fillStyle = '#2f404b'; for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(tr.occ + 6, 30 + k * 36, 22, 0, Math.PI * 2); g.fill(); }
+    g.strokeStyle = '#ff5f5f'; g.lineWidth = 3; g.setLineDash([8, 6]); g.beginPath(); g.moveTo(LINE, 8); g.lineTo(LINE, H - 8); g.stroke(); g.setLineDash([]);
+    if (extra) extra();
+  }
+  function arm() {
+    if (trial >= N) return finish();
+    trial++; hud.set('n', `${trial}/${N}`); fb.textContent = '';
+    const v = rnd(55, 150), hidden = rnd(70, 210);
+    tr = { v, y: rnd(60, H - 60), occ: LINE - hidden, t0: performance.now() + 700 };
+    tr.tArr = tr.t0 + (LINE - 20) / v * 1000;
+    state = 'run';
+    c.raf(() => {
+      if (state !== 'run') return false;
+      const now = performance.now(); const x = 20 + Math.max(0, now - tr.t0) / 1000 * tr.v;
+      scene(x, true);
+      if (now > tr.tArr + 2500) { misses++; state = 'fb'; say(fb, 'Не нажали — засчитано 2,5 с ошибки', false); errs.push(2500); upd(); c.timeout(arm, 1600); return false; }
+    });
+  }
+  function press() {
+    if (state !== 'run') return; const now = performance.now(); if (now < tr.t0) return;
+    state = 'fb'; const err = now - tr.tArr; errs.push(Math.abs(err)); upd();
+    const xAt = 20 + (now - tr.t0) / 1000 * tr.v;
+    scene(0, false, () => { g.globalAlpha = 0.9; plane(Math.min(xAt, W - 10), tr.y, Math.abs(err) < 150 ? '#3fdc8e' : '#ffb84a'); g.globalAlpha = 1; });
+    say(fb, Math.abs(err) < 40 ? 'Точно!' : `${err < 0 ? 'Раньше' : 'Позже'} на ${Math.round(Math.abs(err))} мс`, Math.abs(err) < 150);
+    hud.set('last', (err > 0 ? '+' : '−') + Math.round(Math.abs(err)));
+    c.timeout(arm, 1500);
+  }
+  function upd() { hud.set('avg', Math.round(mean(errs)) + ' мс'); }
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
+  c.on(cv, 'pointerdown', e => { e.preventDefault(); press(); });
+  c.on(document, 'keydown', e => { if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) press(); } });
+  function finish() {
+    done({ score: mean(errs), lines: [['Средняя ошибка', Math.round(mean(errs)) + ' мс'], ['Медиана ошибки', Math.round(median(errs)) + ' мс'], ['Лучшая попытка', Math.round(Math.min(...errs)) + ' мс'], ['Не нажали', misses]],
+      note: 'Пока самолёт виден, оцените его скорость «на глаз», а в облаке продолжайте мысленно вести его с тем же темпом. Помогает считать про себя в ритме движения.' });
+  }
+  tr = { occ: LINE - 140, y: H / 2 }; scene(0, false); c.timeout(arm, 300);
+}
+
+/* ===================================================================
+   20. Radar: conflict detection
+   =================================================================== */
+const CALLS = ['KZR', 'AFL', 'THY', 'UAE', 'DLH', 'QTR', 'SVR', 'AZV', 'UZB', 'KZC'];
+function genRadar() {
+  const conflict = Math.random() < 0.5; const vert = !conflict && Math.random() < 0.25;
+  const vec = (hd, s) => ({ x: s * Math.sin(hd * Math.PI / 180), y: -s * Math.cos(hd * Math.PI / 180) });
+  let A, B, vA, vB, d;
+  for (let tries = 0; tries < 400; tries++) {
+    const ts = 2 + Math.random() * 2.5; const M = { x: rnd(-12, 12), y: rnd(-12, 12) };
+    const hA = Math.random() * 360, hB = hA + (40 + Math.random() * 110) * (Math.random() < 0.5 ? -1 : 1);
+    vA = vec(hA, 6.5 + Math.random() * 2); vB = vec(hB, 6.5 + Math.random() * 2);
+    const w = { x: vB.x - vA.x, y: vB.y - vA.y }, wl = Math.hypot(w.x, w.y), n = { x: -w.y / wl, y: w.x / wl };
+    d = (conflict || vert) ? Math.random() * 2.5 : 8 + Math.random() * 6;
+    A = { x: M.x - n.x * d / 2 - vA.x * ts, y: M.y - n.y * d / 2 - vA.y * ts };
+    B = { x: M.x + n.x * d / 2 - vB.x * ts, y: M.y + n.y * d / 2 - vB.y * ts };
+    if (Math.hypot(A.x, A.y) < 36 && Math.hypot(B.x, B.y) < 36 && Math.hypot(A.x - B.x, A.y - B.y) > 14) break;
+  }
+  const fl = rnd(30, 39) * 10; const flB = vert ? fl + pick([-20, 20]) : fl;
+  const S = 300, cx = 150, cy = 150, k = 135 / 40; const [cv, g] = makeCanvas(S, S, 'fig');
+  g.fillStyle = '#04110c'; g.fillRect(0, 0, S, S);
+  g.strokeStyle = '#123a2a'; g.lineWidth = 1; for (const r of [10, 20, 30, 40]) { g.beginPath(); g.arc(cx, cy, r * k, 0, Math.PI * 2); g.stroke(); }
+  g.beginPath(); g.moveTo(cx - 140, cy); g.lineTo(cx + 140, cy); g.moveTo(cx, cy - 140); g.lineTo(cx, cy + 140); g.stroke();
+  g.fillStyle = '#2d6b52'; g.font = '600 10px "B612 Mono", monospace'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText('10 NM', cx + 10 * k + 3, cy - 4);
+  const cs = shuffle(CALLS);
+  [[A, vA, cs[0] + rnd(101, 989), fl], [B, vB, cs[1] + rnd(101, 989), flB]].forEach(([p, v, call, f]) => {
+    const X = cx + p.x * k, Y = cy + p.y * k;
+    g.fillStyle = '#3fdc8e'; for (const tt of [0.5, 1, 1.5]) { g.globalAlpha = 0.75 - tt * 0.3; g.beginPath(); g.arc(X - v.x * tt * k, Y - v.y * tt * k, 2, 0, Math.PI * 2); g.fill(); } g.globalAlpha = 1;
+    g.strokeStyle = '#3fdc8e'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + v.x * 2 * k, Y + v.y * 2 * k); g.stroke();
+    g.fillRect(X - 4, Y - 4, 8, 8);
+    g.fillStyle = '#c7f5dc'; g.font = '700 11px "B612 Mono", monospace'; const lx = v.x > 0 ? X - 62 : X + 8; g.fillText(call, lx, Y - 8); g.fillText(String(f), lx, Y + 6);
+  });
+  g.fillStyle = '#2d6b52'; g.font = '600 10px "B612 Mono", monospace'; g.fillText('вектор = 2 мин', 8, S - 8);
+  return { prompt: 'Сблизятся ли самолёты опасно — ближе 5 NM по горизонтали на одном эшелоне?', figure: cv, options: ['Да, будет конфликт', 'Нет, разойдутся'], correct: conflict ? 0 : 1, txt: true, why: vert ? 'Разные эшелоны (2000 ft) — конфликта нет.' : (conflict ? `Сблизятся до ${d.toFixed(1)} NM.` : `Минимальное расстояние ≈ ${Math.round(d)} NM.`) };
+}
+function runRadar(stage, o, c, done) {
+  const N = +o.n, T = +o.time; let i = 0, right = 0;
+  const hud = makeHud([['n', 'Ситуация'], ['ok', 'Верно']]); const box = h('div', { class: 'qbox' }); const fb = h('div', { class: 'fb' });
+  stage.append(hud, box, fb); hud.set('ok', 0);
+  const next = () => {
+    if (i >= N) return done({ score: right / N * 100, lines: [['Верно', `${right} из ${N}`], ['Время на ситуацию', T + ' с']], note: 'Мысленно продлите оба вектора и найдите, где самолёты окажутся через одно и то же время, а не просто где пересекутся линии. Разные эшелоны (1000 ft и больше) — конфликта нет.' });
+    i++; hud.set('n', `${i}/${N}`); const q = genRadar(); q.time = T;
+    askMC(box, c, q, ok => { if (ok) right++; hud.set('ok', right); say(fb, (ok ? 'Верно. ' : 'Неверно. ') + q.why, ok); next(); });
+  };
+  next();
+}
+
+/* ===================================================================
+   21. Physics & mechanics
+   =================================================================== */
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const PHYS_GENS = [
+  () => { for (;;) { const zA = pick([12, 15, 18, 20, 24, 30, 36, 40, 45, 60]), zB = pick([10, 12, 15, 20, 24, 30, 36, 40, 48, 60]), R = pick([60, 90, 120, 180, 240, 300, 360]); if (zA !== zB && R * zA % zB === 0) return { q: `Шестерня A (${zA} зубьев) вращается со скоростью ${R} об/мин и крутит шестерню B (${zB} зубьев). Сколько оборотов в минуту делает B?`, a: R * zA / zB, u: 'об/мин', extra: R * zB % zA === 0 ? [R * zB / zA] : [] }; } },
+  () => { const n = rnd(3, 6); const ok = n % 2 ? 0 : 1; const opts = ['По часовой стрелке', 'Против часовой стрелки']; return { q: `${n} шестерён стоят в ряд, каждая сцеплена с соседней. Первая вращается по часовой стрелке. Куда вращается последняя?`, opts, correct: ok }; },
+  () => { for (;;) { const W = pick([20, 30, 40, 50, 60, 80, 90, 120]), a = pick([1, 2, 3, 4]), b = pick([1, 2, 3, 4, 5, 6]); if (a !== b && W * a % b === 0) return { q: `Рычаг: груз ${W} кг висит в ${a} м от опоры. С какой силой (в кг) надо давить на другое плечо в ${b} м от опоры, чтобы уравновесить груз?`, a: W * a / b, u: 'кг', extra: W * b % a === 0 ? [W * b / a] : [] }; } },
+  () => { const n = pick([2, 3, 4, 6]), W = n * rnd(10, 40); return { q: `Груз ${W} кг поднимают системой блоков; груз держат ${n} ветви верёвки. Какое усилие нужно приложить (без трения)?`, a: W / n, u: 'кг', extra: [W, W * n] }; },
+  () => { const I = rnd(2, 12), R = rnd(2, 12); return Math.random() < 0.5 ? { q: `Напряжение ${I * R} В, сопротивление ${R} Ом. Какой ток течёт в цепи?`, a: I, u: 'А', extra: [I * R * R] } : { q: `По проводнику сопротивлением ${R} Ом течёт ток ${I} А. Какое напряжение на нём?`, a: I * R, u: 'В', extra: [I + R] }; },
+  () => { const R = pick([4, 6, 8, 10, 12, 20, 30]); return Math.random() < 0.5 ? { q: `Два резистора по ${R} Ом соединены последовательно. Общее сопротивление?`, a: 2 * R, u: 'Ом', extra: [R / 2, R] } : { q: `Два резистора по ${R} Ом соединены параллельно. Общее сопротивление?`, a: R / 2, u: 'Ом', extra: [2 * R, R] }; },
+  () => { const v = pick([40, 50, 60, 70, 80]), t = pick([10, 20, 25, 40]); if (v * 10 % t) return PHYS_GENS[6](); return { q: `Самолёт разгоняется из покоя до ${v} м/с за ${t} с равномерно. Какое у него ускорение?`, a: v / t, u: 'м/с²', fmt: 'dec', extra: [v * t, t / v] }; },
+  () => { const v = pick([10, 20, 30, 50, 60, 70, 80, 100]); return { q: `Скорость ${v} м/с — сколько это км/ч?`, a: v * 36 / 10, u: 'км/ч', extra: [v * 6, v * 3, v * 16 / 10] }; },
+];
+const PHYS_BANK = [
+  ['Что происходит с плотностью воздуха с ростом высоты?', 'Уменьшается', 'Увеличивается', 'Не меняется', 'Сначала растёт, потом падает'],
+  ['Как меняется температура в стандартной атмосфере с высотой (до ~11 км)?', 'Падает примерно на 2 °C на каждые 1000 ft', 'Растёт примерно на 2 °C на 1000 ft', 'Не меняется', 'Падает на 10 °C на каждые 1000 ft'],
+  ['Давление стандартной атмосферы на уровне моря?', '1013,25 гПа', '1000 гПа', '760 гПа', '1050 гПа'],
+  ['По закону Бернулли там, где поток воздуха быстрее, давление…', 'ниже', 'выше', 'такое же', 'зависит только от температуры'],
+  ['Что увеличивает подъёмную силу крыла (пока нет сваливания)?', 'Рост угла атаки', 'Уменьшение скорости', 'Уменьшение площади крыла', 'Снижение плотности воздуха'],
+  ['Скорость самолёта выросла в 2 раза, остальное то же. Подъёмная сила…', 'вырастет примерно в 4 раза', 'вырастет в 2 раза', 'не изменится', 'уменьшится в 2 раза'],
+  ['Встречный ветер на взлёте…', 'сокращает разбег', 'удлиняет разбег', 'не влияет на разбег', 'увеличивает путевую скорость'],
+  ['В жаркий день на том же аэродроме разбег самолёта…', 'длиннее', 'короче', 'такой же', 'зависит только от ветра'],
+  ['В вакууме молоток и перо, отпущенные одновременно, упадут…', 'одновременно', 'молоток раньше', 'перо раньше', 'перо не упадёт'],
+  ['Масса человека на Луне по сравнению с Землёй…', 'та же', 'в 6 раз меньше', 'больше', 'равна нулю'],
+  ['Реактивный двигатель создаёт тягу благодаря…', 'третьему закону Ньютона', 'закону Архимеда', 'закону Ома', 'закону Бойля — Мариотта'],
+  ['При резком торможении пассажиров наклоняет вперёд из-за…', 'инерции', 'трения', 'силы Архимеда', 'давления воздуха'],
+  ['Почему лёд плавает в воде?', 'Плотность льда меньше плотности воды', 'Из-за поверхностного натяжения', 'Вода выталкивает только твёрдые тела', 'Лёд легче, потому что холоднее воздуха'],
+  ['Скорость звука в воздухе у земли примерно…', '340 м/с', '34 м/с', '3400 м/с', '300 000 км/с'],
+  ['Тёплый воздух поднимается вверх, потому что он…', 'менее плотный', 'более плотный', 'тяжелее холодного', 'всегда влажнее'],
+  ['Ускорение свободного падения у поверхности Земли?', '≈ 9,8 м/с²', '≈ 98 м/с²', '≈ 1 м/с²', '≈ 3 м/с²'],
+  ['Колесо большего радиуса за один оборот проходит…', 'больший путь', 'меньший путь', 'тот же путь', 'путь не зависит от радиуса'],
+  ['Что измеряет барометрический высотомер?', 'Атмосферное давление, пересчитанное в высоту', 'Расстояние до земли радиолучом', 'Температуру воздуха', 'Скорость набора'],
+];
+function physQ(usedBank) {
+  if (Math.random() < 0.5 && usedBank.length < PHYS_BANK.length) {
+    let k; do { k = rnd(0, PHYS_BANK.length - 1); } while (usedBank.includes(k)); usedBank.push(k);
+    const [q, ...ops] = PHYS_BANK[k]; const arr = shuffle(ops); return { prompt: q, options: arr, correct: arr.indexOf(ops[0]), txt: true };
+  }
+  const p = pick(PHYS_GENS)();
+  if (p.opts) return { prompt: p.q, options: p.opts, correct: p.correct, txt: true };
+  const fmtN = v => (Number.isInteger(v) ? num(v) : String(v).replace('.', ',')) + ' ' + p.u;
+  const set = [p.a]; for (const x of shuffle(p.extra || [])) if (x > 0 && !set.includes(x) && set.length < 3) set.push(x);
+  const { arr } = numOptions(p.a); for (const x of arr) { if (set.length >= 4) break; if (!set.includes(x) && x > 0) set.push(x); }
+  const fin = shuffle(set); return { prompt: p.q, options: fin.map(fmtN), correct: fin.indexOf(p.a) };
+}
+function runQuiz(gen, noteText) {
+  return (stage, o, c, done) => {
+    const N = +o.n, T = +o.time; let i = 0, right = 0; const ctx = [];
+    const hud = makeHud([['n', 'Вопрос'], ['ok', 'Верно']]); const box = h('div', { class: 'qbox' });
+    stage.append(hud, box); hud.set('ok', 0);
+    const next = () => {
+      if (i >= N) return done({ score: right / N * 100, lines: [['Верно', `${right} из ${N}`], ['Время на вопрос', T + ' с']], note: noteText });
+      i++; hud.set('n', `${i}/${N}`); const q = gen(ctx); q.time = T;
+      askMC(box, c, q, ok => { if (ok) right++; hud.set('ok', right); next(); });
+    };
+    next();
+  };
+}
+
+/* ===================================================================
+   22. Aviation English
+   =================================================================== */
+const NATO = 'Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu'.split(' ');
+const EN_PHRASE = [
+  ['ROGER', 'Принял всю вашу последнюю передачу', 'Понял, выполню', 'Да, верно', 'Повторите'],
+  ['WILCO', 'Понял, выполню', 'Принял, но выполнить не могу', 'Ждите вызова', 'Нет'],
+  ['AFFIRM', 'Да', 'Нет', 'Повторите', 'Ждите'],
+  ['NEGATIVE', 'Нет (не разрешаю, неверно)', 'Да', 'Повторите', 'Принял'],
+  ['SAY AGAIN', 'Повторите ваше последнее сообщение', 'Говорите медленнее', 'Ждите', 'Принял'],
+  ['STANDBY', 'Ждите, я вас вызову', 'Взлёт разрешаю', 'Занимайте полосу', 'Повторите'],
+  ['GO AROUND', 'Уходите на второй круг', 'Выполняйте разворот на 360°', 'Ждите в зоне ожидания', 'Освободите полосу'],
+  ['HOLD SHORT OF RUNWAY 24', 'Остановитесь перед ВПП 24', 'Занимайте ВПП 24 и ждите', 'Пересекайте ВПП 24', 'Ждите в зоне ожидания 24'],
+  ['LINE UP AND WAIT', 'Занимайте исполнительный старт и ждите', 'Взлёт разрешаю', 'Остановитесь перед полосой', 'Освободите полосу'],
+  ['CLEARED FOR TAKE-OFF', 'Взлёт разрешаю', 'Занимайте полосу и ждите', 'Руление разрешаю', 'Посадку разрешаю'],
+  ['READ BACK', 'Повторите сообщение дословно для подтверждения', 'Говорите медленнее', 'Ждите', 'Выйдите на связь позже'],
+  ['DISREGARD', 'Не обращайте внимания на последнее сообщение', 'Повторите', 'Подтвердите', 'Выполняйте'],
+  ['UNABLE', 'Не могу выполнить', 'Выполню', 'Не слышу вас', 'Ожидаю'],
+  ['EXPEDITE CLIMB', 'Ускорьте набор высоты', 'Прекратите набор', 'Наберите высоту медленнее', 'Снижайтесь'],
+  ['MAYDAY', 'Сигнал бедствия: угроза жизни', 'Сигнал срочности без угрозы жизни', 'Отказ радиосвязи', 'Запрос погоды'],
+  ['PAN-PAN', 'Сигнал срочности', 'Сигнал бедствия', 'Отказ радиосвязи', 'Конец связи'],
+  ['SQUAWK 7700', 'Аварийная ситуация', 'Отказ радиосвязи', 'Незаконное вмешательство', 'Обычный полёт по ПВП'],
+  ['SQUAWK 7600', 'Отказ радиосвязи', 'Аварийная ситуация', 'Незаконное вмешательство', 'Учебный полёт'],
+  ['SQUAWK 7500', 'Незаконное вмешательство (угон)', 'Отказ радиосвязи', 'Аварийная ситуация', 'Нехватка топлива'],
+];
+const EN_VOCAB = [['runway', 'взлётно-посадочная полоса'], ['taxiway', 'рулёжная дорожка'], ['apron', 'перрон'], ['headwind', 'встречный ветер'], ['tailwind', 'попутный ветер'], ['crosswind', 'боковой ветер'], ['gust', 'порыв ветра'], ['landing gear', 'шасси'], ['flaps', 'закрылки'], ['rudder', 'руль направления'], ['elevator', 'руль высоты'], ['aileron', 'элерон'], ['throttle', 'рычаг управления двигателем'], ['fuel', 'топливо'], ['altitude', 'высота'], ['heading', 'курс'], ['clearance', 'разрешение диспетчера'], ['visibility', 'видимость'], ['overcast', 'сплошная облачность'], ['icing', 'обледенение'], ['stall', 'сваливание'], ['cockpit', 'кабина экипажа'], ['wingspan', 'размах крыла'], ['de-icing', 'противообледенительная обработка']];
+const EN_GRAMMAR = [
+  ['The aircraft ___ already landed when the storm began.', 'had', 'has', 'have', 'was'],
+  ['If the weather ___ better, we will depart on time.', 'is', 'will be', 'was', 'would be'],
+  ['We have been waiting for clearance ___ twenty minutes.', 'for', 'since', 'during', 'from'],
+  ['Passengers must fasten ___ seat belts.', 'their', 'there', 'they', 'them'],
+  ['The pilot asked the tower ___ permission to land.', 'for', 'about', 'on', 'at'],
+  ['Neither the captain nor the first officer ___ aware of the problem.', 'was', 'were', 'are', 'have'],
+  ['The flight was delayed ___ heavy fog.', 'due to', 'because', 'despite', 'although'],
+  ['By the time we reach Almaty, we ___ for six hours.', 'will have flown', 'fly', 'have flown', 'are flying'],
+];
+function enQ(used) {
+  const r = Math.random(); let item, key;
+  const fresh = (bank, tag) => { const free = bank.map((_, k) => k).filter(k => !used.includes(tag + k)); const k = pick(free.length ? free : bank.map((_, j) => j)); used.push(tag + k); return k; };
+  if (r < 0.2) {
+    const k = rnd(0, 25); const letter = String.fromCharCode(65 + k);
+    if (Math.random() < 0.5) { const mc = uniqOpts(NATO[k], NATO.filter((_, j) => j !== k)); return { prompt: `Как по фонетическому алфавиту ИКАО передаётся буква «${letter}»?`, options: mc.options, correct: mc.correct }; }
+    const mc = uniqOpts(letter, range(0, 25).map(j => String.fromCharCode(65 + j))); return { prompt: `Какую букву означает слово «${NATO[k].toUpperCase()}»?`, options: mc.options, correct: mc.correct };
+  }
+  if (r < 0.27) { const arr = shuffle(['NINER', 'NINE', 'NEIN', 'NOVEM']); return { prompt: 'Как по радио произносят цифру 9?', options: arr, correct: arr.indexOf('NINER') }; }
+  if (r < 0.6) { const k = fresh(EN_PHRASE, 'p'); const [p, ...ops] = EN_PHRASE[k]; const arr = shuffle(ops); return { prompt: `Что означает фраза «${p}»?`, options: arr, correct: arr.indexOf(ops[0]), txt: true }; }
+  if (r < 0.85) {
+    const k = fresh(EN_VOCAB, 'v'); const [en, ru] = EN_VOCAB[k];
+    if (Math.random() < 0.5) { const mc = uniqOpts(ru, EN_VOCAB.filter((_, j) => j !== k).map(x => x[1])); return { prompt: `Перевод слова «${en}»:`, options: mc.options, correct: mc.correct, txt: true }; }
+    const mc = uniqOpts(en, EN_VOCAB.filter((_, j) => j !== k).map(x => x[0])); return { prompt: `Как по-английски «${ru}»?`, options: mc.options, correct: mc.correct, txt: true };
+  }
+  const k = fresh(EN_GRAMMAR, 'g'); const [q, ...ops] = EN_GRAMMAR[k]; const arr = shuffle(ops); return { prompt: q, options: arr, correct: arr.indexOf(ops[0]), txt: true };
+}
+
+/* ===================================================================
+   Registry
+   =================================================================== */
+const CATS = [
+  ['att', 'Внимание', 'скорость, переключение и устойчивость внимания'],
+  ['mem', 'Память', 'кратковременная и рабочая память'],
+  ['psy', 'Психомоторика', 'реакция, координация, многозадачность'],
+  ['cog', 'Мышление', 'счёт, пространственная ориентация, обстановка на радаре'],
+  ['know', 'Знания', 'физика, механика и авиационный английский'],
+];
+const TESTS = [
+  { id: 'gorbov', cat: 'att', title: 'Красно-синяя таблица', like: 'таблица Горбова–Шульте', mins: 2, unit: 'с', better: 'low',
+    short: 'Красные числа по возрастанию, синие по убыванию — через одно. Переключение внимания.',
+    intro: `<p>В квадрате 7×7 — 49 чисел двух цветов. Числа одного цвета ищем <b>по возрастанию</b>, другого — <b>по убыванию</b>.</p>
+      <p><b>Основная серия — чередование.</b> При настройке «красные ↑, синие ↓»: красное 1 → синее 24 → красное 2 → синее 23 → … → синее 1 → красное 25. Красных чисел 25, синих — 24.</p>
+      <p>Подсказки «что дальше» по умолчанию нет: удерживать порядок в голове — и есть суть теста. Ошибочные нажатия считаются, но серию не сбивают.</p>
+      <p>Классический вариант методики — чёрные и красные числа. Его можно включить ниже.</p>`,
+    settings: [
+      { k: 'series', label: 'Серия', opts: [['alt', 'Чередование ↑↓'], ['up', 'Только по возрастанию'], ['down', 'Только по убыванию']], def: 'alt' },
+      { k: 'colors', label: 'Кто растёт', opts: [['rUp', 'Красные ↑, другие ↓'], ['bUp', 'Синие/чёрные ↑, красные ↓']], def: 'rUp' },
+      { k: 'ink', label: 'Второй цвет', opts: [['blue', 'Синий'], ['black', 'Чёрный (классика)']], def: 'blue' },
+      { k: 'shuffle', label: 'Перемешивать таблицу после каждого верного нажатия (сложно)', check: true, def: false },
+      { k: 'hint', label: 'Показывать подсказку «следующее число»', check: true, def: false },
+    ],
+    variant: o => `${o.series}|${o.colors}|${o.shuffle ? 1 : 0}|${o.hint ? 1 : 0}`, run: runGorbov },
+  { id: 'schulte', cat: 'att', title: 'Таблицы Шульте', like: 'классическая методика', mins: 3, unit: 'с', better: 'low',
+    short: 'Найти числа от 1 до 25 по порядку. Серия из пяти таблиц покажет врабатываемость и устойчивость.',
+    intro: `<p>Найдите и нажмите все числа по порядку как можно быстрее. Взгляд держите в центре таблицы и старайтесь видеть её целиком — это тренирует периферийное зрение.</p>
+      <p>В серии из 5 таблиц считаются три показателя: <b>ЭР</b> — среднее время, <b>ВР</b> — как быстро вы включаетесь в работу, <b>ПУ</b> — держится ли внимание к концу.</p>`,
+    settings: [
+      { k: 'count', label: 'Таблиц подряд', opts: [['5', '5 (полная методика)'], ['1', '1']], def: '5' },
+      { k: 'size', label: 'Размер', opts: [['5', '5×5'], ['6', '6×6']], def: '5' },
+      { k: 'order', label: 'Порядок', opts: [['asc', 'По возрастанию'], ['desc', 'По убыванию']], def: 'asc' },
+      { k: 'dot', label: 'Точка в центре (для тренировки периферийного зрения)', check: true, def: false },
+    ],
+    variant: o => `${o.count}|${o.size}|${o.order}`, run: runSchulte },
+  { id: 'bourdon', cat: 'att', title: 'Корректурная проба', like: 'проба Бурдона', mins: 2, unit: '%', better: 'high',
+    short: 'Отметить все заданные буквы в плотной таблице за ограниченное время.',
+    intro: `<p>Просматривайте таблицу <b>построчно слева направо</b> и отмечайте каждую заданную букву. Повторное нажатие снимает отметку. Когда закончите — нажмите «Готово».</p>
+      <p>Проверяются концентрация и устойчивость внимания. Лишние отметки вычитаются, поэтому спешка без точности не помогает.</p>`,
+    settings: [
+      { k: 'time', label: 'Время', opts: [['60', '60 с'], ['90', '90 с'], ['120', '120 с']], def: '90' },
+      { k: 'targets', label: 'Сколько букв искать', opts: [['1', '1'], ['2', '2'], ['3', '3']], def: '2' },
+      { k: 'rows', label: 'Строк', opts: [['10', '10'], ['14', '14'], ['18', '18']], def: '14' },
+    ],
+    variant: o => `${o.time}|${o.targets}|${o.rows}`, run: runBourdon },
+  { id: 'compare', cat: 'att', title: 'Сверка данных', like: 'внимательность к деталям', mins: 1, unit: 'очк', better: 'high',
+    short: 'Совпадают ли две строки: позывные, частоты, координаты, маршруты. Одна цифра решает всё.',
+    intro: `<p>Слева и справа — две строки: позывной, частота, координаты, маршрут или код. Решите, <b>одинаковые</b> они или в них есть отличие (одна цифра или переставленные знаки).</p>
+      <p>За верный ответ +1, за ошибку −1. Работайте быстро, но не угадывайте.</p>`,
+    keys: 'Клавиши: ← одинаковые, → есть отличие',
+    settings: [{ k: 'time', label: 'Время', opts: [['60', '60 с'], ['90', '90 с']], def: '60' }],
+    variant: o => o.time, run: runCompare },
+  { id: 'memory', cat: 'mem', title: 'Память на данные', like: 'как в COMPASS: Memory', mins: 4, unit: '%', better: 'high',
+    short: 'Запомнить диспетчерское разрешение (позывной, эшелон, курс, частоту, squawk) и ответить на вопросы.',
+    intro: `<p>Вам покажут полётную полосу с данными диспетчерского разрешения: позывной, эшелон, курс, скорость, код ответчика, частоту, ВПП, QNH. Запомните их за отведённое время.</p>
+      <p>Потом, если включено, будет короткая <b>помеха</b> (проверка примеров), а затем вопросы по каждому параметру с вариантами ответа. Варианты нарочно похожи: переставленные или изменённые цифры.</p>
+      <p>Всего 3 раунда.</p>`,
+    keys: 'Ответы: клавиши 1–4',
+    settings: [
+      { k: 'n', label: 'Параметров', opts: [['4', '4'], ['6', '6'], ['8', '8']], def: '6' },
+      { k: 'expo', label: 'Время на запоминание', opts: [['10', '10 с'], ['15', '15 с'], ['20', '20 с']], def: '15' },
+      { k: 'noise', label: 'Помеха перед вопросами (проверка трёх примеров)', check: true, def: true },
+    ],
+    variant: o => `${o.n}|${o.expo}|${o.noise ? 1 : 0}`, run: runMemory },
+  { id: 'digits', cat: 'mem', title: 'Цифровой ряд', like: 'объём кратковременной памяти', mins: 3, unit: 'цифр', better: 'high',
+    short: 'Цифры появляются по одной — повторите ряд. Каждый верный ответ удлиняет ряд.',
+    intro: `<p>Цифры показываются по одной. Затем введите весь ряд — в прямом или обратном порядке. Если верно, ряд становится на одну цифру длиннее. Две ошибки подряд на одной длине — конец теста.</p>`,
+    keys: 'Ввод с клавиатуры: цифры, Backspace, Enter',
+    settings: [{ k: 'dir', label: 'Порядок', opts: [['fwd', 'Прямой'], ['back', 'Обратный']], def: 'fwd' }],
+    variant: o => o.dir, run: runDigits },
+  { id: 'reaction', cat: 'psy', title: 'Реакция', like: 'простая и с выбором', mins: 2, unit: 'мс', better: 'low',
+    short: 'Простая реакция на сигнал и реакция выбора: зелёный — жать, красный — нельзя.',
+    intro: `<p><b>Простая:</b> панель загорается зелёным через случайное время — нажмите пробел или коснитесь её. Нажатие до сигнала — фальстарт, попытка повторяется.</p>
+      <p><b>С выбором:</b> загорается левая или правая лампа. Зелёная — нажмите её сторону. Красная — ничего не делайте.</p>`,
+    keys: 'Простая: пробел. С выбором: ← → или F J',
+    settings: [{ k: 'mode', label: 'Режим', opts: [['simple', 'Простая (12 сигналов)'], ['choice', 'С выбором (24 сигнала)']], def: 'simple' }],
+    variant: o => o.mode, run: runReaction },
+  { id: 'slalom', cat: 'psy', title: 'Слалом', like: 'как в COMPASS: Slalom', mins: 1, unit: '%', better: 'high',
+    short: 'Проведите самолёт через ворота. Скорость растёт. Координация «глаз — рука».',
+    intro: `<p>Самолёт летит вперёд, навстречу движутся ворота. Проведите его <b>между столбиками</b> каждых ворот. Скорость постепенно растёт. Тест длится 60 секунд.</p>
+      <p>Режим «ручка» ближе к настоящему тесту на джойстике: вы управляете не положением, а скоростью бокового смещения, поэтому есть инерция.</p>`,
+    keys: 'Мышь, палец или стрелки ← →',
+    settings: [
+      { k: 'ctrl', label: 'Управление', opts: [['pos', 'Положение (проще)'], ['rate', 'Ручка — скорость (как джойстик)']], def: 'rate' },
+      { k: 'diff', label: 'Сложность', opts: [['easy', 'Лёгкая'], ['norm', 'Обычная'], ['hard', 'Высокая']], def: 'norm' },
+    ],
+    variant: o => `${o.ctrl}|${o.diff}`, run: runSlalom },
+  { id: 'control', cat: 'psy', title: 'Два прибора', like: 'как в COMPASS: Control', mins: 1, unit: '%', better: 'high',
+    short: 'Удерживайте шар в центре прибора мышью, а второй шар — «педалями» на клавиатуре.',
+    intro: `<p>Верхний шар постоянно сносит «ветром». Удерживайте его в центральном кольце мышью. Нижний шар — это педали: держите его в зоне клавишами <b>A</b> и <b>D</b>.</p>
+      <p>На настоящем тесте педали — ногами. Здесь их заменяет левая рука. Ветер усиливается к концу минуты.</p>`,
+    keys: 'Мышь + A / D (или ← →)',
+    settings: [
+      { k: 'ctrl', label: 'Управление мышью', opts: [['pos', 'Положение'], ['rate', 'Ручка — скорость (сложнее)']], def: 'pos' },
+      { k: 'pedal', label: 'Добавить педали (второй шар)', check: true, def: true },
+    ],
+    variant: o => `${o.ctrl}|${o.pedal ? 1 : 0}`, run: runControl },
+  { id: 'multi', cat: 'psy', title: 'Многозадачность', like: 'как в COMPASS: Task Manager', mins: 2, unit: '%', better: 'high',
+    short: 'Одновременно: слежение мышью, аварийные лампы и проверка примеров.',
+    intro: `<p>Три задачи одновременно:</p>
+      <ul><li><b>Слежение:</b> держите перекрестие мыши внутри движущегося круга.</li>
+      <li><b>Лампы:</b> загорелась красная — нажмите её номер (1–4). Жёлтые — ловушка, их не трогайте.</li>
+      <li><b>Примеры:</b> пример решён верно? <b>Z</b> — верно, <b>X</b> — неверно. На ответ 6 секунд.</li></ul>
+      <p>Лучше проходить на компьютере с мышью.</p>`,
+    keys: 'Мышь + 1–4 + Z / X',
+    settings: [{ k: 'dur', label: 'Длительность', opts: [['60', '60 с'], ['90', '90 с'], ['120', '120 с']], def: '90' }],
+    variant: o => o.dur, run: runMulti },
+  { id: 'math', cat: 'cog', title: 'Устный счёт', like: 'как в COMPASS: Mathematics', mins: 5, unit: '%', better: 'high',
+    short: 'Счёт без калькулятора: проценты, дроби, скорость-время-расстояние, топливо, набор и снижение.',
+    intro: `<p>Задачи на счёт в уме: умножение и деление, проценты, дроби, а также лётные задачи — путевая скорость, время, топливо, вертикальная скорость, правило снижения 3:1, время прилёта.</p>
+      <p>Калькулятор и бумагу не используйте. На каждый вопрос — ограниченное время.</p>`,
+    keys: 'Ответы: клавиши 1–4',
+    settings: [
+      { k: 'n', label: 'Вопросов', opts: [['10', '10'], ['20', '20'], ['30', '30']], def: '20' },
+      { k: 'time', label: 'Время на вопрос', opts: [['15', '15 с'], ['25', '25 с'], ['40', '40 с']], def: '25' },
+    ],
+    variant: o => `${o.n}|${o.time}`, run: runMath },
+  { id: 'orient', cat: 'cog', title: 'Пространственная ориентация', like: 'как в COMPASS: Orientation', mins: 4, unit: '%', better: 'high',
+    short: 'Пеленг по навигационному прибору, авиагоризонт, развороты на курс и вращение фигур.',
+    intro: `<p>Четыре вида задач:</p>
+      <ul><li><b>Пеленг по прибору:</b> шкала курса повёрнута «курсом вверх». Определите магнитный пеленг на маяк VOR.</li>
+      <li><b>Авиагоризонт:</b> по прибору определите, набирает самолёт высоту или снижается и в какую сторону крен.</li>
+      <li><b>Курсы и развороты:</b> новый курс после поворота, обратный курс.</li>
+      <li><b>Вращение фигур:</b> найдите ту же фигуру, только повёрнутую. Зеркальные не подходят.</li></ul>`,
+    keys: 'Ответы: клавиши 1–4',
+    settings: [
+      { k: 'type', label: 'Задачи', opts: [['mix', 'Все вперемешку'], ['nd', 'Пеленг'], ['adi', 'Авиагоризонт'], ['turn', 'Курсы'], ['rot', 'Фигуры']], def: 'mix' },
+      { k: 'n', label: 'Вопросов', opts: [['12', '12'], ['20', '20']], def: '12' },
+      { k: 'time', label: 'Время на вопрос', opts: [['10', '10 с'], ['20', '20 с'], ['30', '30 с']], def: '20' },
+    ],
+    variant: o => `${o.type}|${o.n}|${o.time}`, run: runOrient },
+  { id: 'trail', cat: 'att', title: 'Тропа 1-А-2-Б', like: 'Trail Making, переключение', mins: 1, unit: 'с', better: 'low',
+    short: 'Соединить точки по порядку, чередуя цифры и буквы: 1 → А → 2 → Б → … → 13.',
+    intro: `<p>На листе разбросаны кружки с цифрами и буквами. Нажимайте их по порядку, <b>чередуя</b>: 1 → А → 2 → Б → 3 → В … → М → 13. Пройденные точки соединяются линией.</p>
+      <p>Нажатие не на ту точку считается ошибкой, но не сбивает. Вариант «только цифры» — разминка 1 → 25.</p>`,
+    settings: [{ k: 'mode', label: 'Вариант', opts: [['B', 'Цифры и буквы (основной)'], ['A', 'Только цифры']], def: 'B' }],
+    variant: o => o.mode, run: runTrail },
+  { id: 'sdc', cat: 'att', title: 'Кодирование символов', like: 'как в CogScreen: Symbol Digit', mins: 2, unit: 'очк', better: 'high',
+    short: 'Сверху ключ «символ → цифра». Для каждого символа быстро нажимайте его цифру.',
+    intro: `<p>Вверху — ключ: девять символов и их цифры. В центре появляется символ — нажмите его цифру на панели или клавиатуре. Ключ каждый раз новый.</p>
+      <p>Очки = верные − ошибки. В конце можно включить проверку: ключ прячется, и нужно вспомнить цифры по памяти.</p>`,
+    keys: 'Клавиши 1–9',
+    settings: [
+      { k: 'time', label: 'Время', opts: [['60', '60 с'], ['90', '90 с']], def: '90' },
+      { k: 'recall', label: 'Проверка памяти ключа в конце', check: true, def: true },
+    ],
+    variant: o => o.time, run: runSDC },
+  { id: 'stroop', cat: 'att', title: 'Цвет и слово', like: 'тест Струпа', mins: 1, unit: 'очк', better: 'high',
+    short: 'Слово «КРАСНЫЙ» написано синим — какой цвет букв? Подавление автоматической реакции.',
+    intro: `<p>Появляется название цвета, напечатанное каким-то цветом. Нажмите <b>цвет букв</b>, а не то, что написано.</p>
+      <p>В режиме «смена правила» сверху подсказка: <b>ЦВЕТ БУКВ</b> или <b>ЧТО НАПИСАНО</b> — правило меняется без предупреждения.</p>`,
+    keys: 'Клавиши 1–4',
+    settings: [
+      { k: 'rule', label: 'Правило', opts: [['ink', 'Всегда цвет букв'], ['mix', 'Смена правила (сложнее)']], def: 'ink' },
+      { k: 'time', label: 'Время', opts: [['45', '45 с'], ['60', '60 с'], ['90', '90 с']], def: '60' },
+    ],
+    variant: o => `${o.rule}|${o.time}`, run: runStroop },
+  { id: 'nback', cat: 'mem', title: 'N-назад', like: 'рабочая память, n-back', mins: 2, unit: '%', better: 'high',
+    short: 'Буквы идут одна за другой. Жмите, когда буква совпадает с той, что была N шагов назад.',
+    intro: `<p>Буквы показываются по одной. Нажмите «Совпадает» (или пробел), если текущая буква такая же, как <b>N шагов назад</b>.</p>
+      <p>Пример для N = 2: K, P, <b>K</b> — совпадение (K была два шага назад). Ложные нажатия вычитаются.</p>`,
+    keys: 'Пробел',
+    settings: [
+      { k: 'n', label: 'N', opts: [['1', '1 (разминка)'], ['2', '2'], ['3', '3 (сложно)']], def: '2' },
+      { k: 'speed', label: 'Темп', opts: [['3000', 'Медленно'], ['2500', 'Обычно'], ['2000', 'Быстро']], def: '2500' },
+    ],
+    variant: o => `${o.n}|${o.speed}`, run: runNBack },
+  { id: 'gauges', cat: 'psy', title: 'Контроль приборов', like: 'бдительность, мониторинг', mins: 2, unit: '%', better: 'high',
+    short: 'Шесть приборов двигателя. Как только стрелка уйдёт в красную зону — нажмите прибор.',
+    intro: `<p>Шесть стрелочных приборов. Стрелки всё время слегка гуляют в зелёной зоне. Иногда одна уходит в <b>красную</b> — коснитесь этого прибора (или нажмите его номер 1–6) как можно быстрее.</p>
+      <p>Бывают ложные тревоги: стрелка заходит в жёлтую зону и возвращается. На жёлтую не нажимайте. Пропуском считается красная зона дольше 4 секунд.</p>`,
+    keys: 'Клавиши 1–6 или касание',
+    settings: [{ k: 'dur', label: 'Длительность', opts: [['60', '60 с'], ['90', '90 с'], ['120', '120 с']], def: '90' }],
+    variant: o => o.dur, run: runGauges },
+  { id: 'ttc', cat: 'psy', title: 'Оценка скорости', like: 'прогноз движения', mins: 1, unit: 'мс', better: 'low',
+    short: 'Самолёт уходит в облако. Нажмите точно в момент, когда он долетит до линии.',
+    intro: `<p>Самолёт летит слева направо и скрывается в облаке. Нажмите кнопку, пробел или экран в тот момент, когда он, по-вашему, долетит до <b>красной линии</b>.</p>
+      <p>Скорость и длина облака каждый раз разные. Счёт — средняя ошибка в миллисекундах, меньше — лучше.</p>`,
+    keys: 'Пробел или касание',
+    settings: [{ k: 'n', label: 'Попыток', opts: [['8', '8'], ['12', '12'], ['16', '16']], def: '12' }],
+    variant: o => o.n, run: runTTC },
+  { id: 'manikin', cat: 'cog', title: 'Человечек', like: 'Manikin test, ориентация', mins: 1, unit: 'очк', better: 'high',
+    short: 'Человечек стоит лицом или спиной, иногда вверх ногами. В какой его руке нужный предмет?',
+    intro: `<p>Человечек держит в руках круг и квадрат. Он может стоять <b>лицом</b> к вам (видно глаза и пуговицы) или <b>спиной</b> (видно затылок), а иногда — вверх ногами.</p>
+      <p>Определите, в какой руке — <b>его</b> левой или правой — нужный предмет. Очки = верные − ошибки.</p>`,
+    keys: 'Клавиши ← →',
+    settings: [
+      { k: 'time', label: 'Время', opts: [['60', '60 с'], ['90', '90 с']], def: '60' },
+      { k: 'inv', label: 'Иногда вверх ногами', check: true, def: true },
+    ],
+    variant: o => `${o.time}|${o.inv ? 1 : 0}`, run: runManikin },
+  { id: 'radar', cat: 'cog', title: 'Радар: конфликт', like: 'как у диспетчера', mins: 3, unit: '%', better: 'high',
+    short: 'Два самолёта на экране радара с векторами скорости. Сблизятся опасно или разойдутся?',
+    intro: `<p>На экране радара два самолёта. Линия перед каждым — где он будет через <b>2 минуты</b>, точки позади — где он был. Подписи — позывной и эшелон.</p>
+      <p>Решите, сблизятся ли они ближе <b>5 NM</b>. Если эшелоны разные (например, 350 и 370), конфликта нет. Кольца — через 10 NM.</p>`,
+    keys: 'Ответы: клавиши 1–2',
+    settings: [
+      { k: 'n', label: 'Ситуаций', opts: [['10', '10'], ['15', '15'], ['20', '20']], def: '15' },
+      { k: 'time', label: 'Время на ситуацию', opts: [['8', '8 с'], ['12', '12 с'], ['20', '20 с']], def: '12' },
+    ],
+    variant: o => `${o.n}|${o.time}`, run: runRadar },
+  { id: 'physics', cat: 'know', title: 'Физика и механика', like: 'как в COMPASS: Physics', mins: 5, unit: '%', better: 'high',
+    short: 'Шестерни, рычаги, блоки, закон Ома, атмосфера и основы аэродинамики.',
+    intro: `<p>Задачи школьного уровня: шестерни и рычаги, блоки, закон Ома и резисторы, ускорение, перевод единиц, а также вопросы про атмосферу и подъёмную силу.</p>
+      <p>Это не полный курс — только проверка базы. Если много ошибок в одной теме, повторите её по учебнику.</p>`,
+    keys: 'Ответы: клавиши 1–4',
+    settings: [
+      { k: 'n', label: 'Вопросов', opts: [['10', '10'], ['20', '20']], def: '10' },
+      { k: 'time', label: 'Время на вопрос', opts: [['20', '20 с'], ['30', '30 с'], ['45', '45 с']], def: '30' },
+    ],
+    variant: o => `${o.n}|${o.time}`, run: runQuiz(physQ, 'Шестерни: соседние крутятся в разные стороны, скорость обратно пропорциональна числу зубьев. Рычаг: груз × плечо = сила × плечо. Подъёмная сила растёт с квадратом скорости.') },
+  { id: 'english', cat: 'know', title: 'Авиационный английский', like: 'фразеология и лексика', mins: 5, unit: '%', better: 'high',
+    short: 'Фразы радиообмена, алфавит ИКАО, коды ответчика, лексика и грамматика.',
+    intro: `<p>Фразы радиообмена (ROGER, WILCO, LINE UP AND WAIT…), фонетический алфавит ИКАО, аварийные коды ответчика, авиационные слова и немного грамматики.</p>
+      <p>На отборе английский обычно проверяют отдельно и глубже — это разминка и проверка словаря.</p>`,
+    keys: 'Ответы: клавиши 1–4',
+    settings: [
+      { k: 'n', label: 'Вопросов', opts: [['10', '10'], ['20', '20'], ['30', '30']], def: '20' },
+      { k: 'time', label: 'Время на вопрос', opts: [['10', '10 с'], ['20', '20 с']], def: '20' },
+    ],
+    variant: o => `${o.n}|${o.time}`, run: runQuiz(enQ, 'ROGER — только «принял», WILCO — «принял и выполню». Коды: 7500 — угон, 7600 — нет связи, 7700 — авария.') },
+];
+const vlabel = (t, o) => (t.settings || []).filter(s => !s.check).map(s => { const x = s.opts.find(p => p[0] === o[s.k]); return x ? x[1] : ''; }).filter(Boolean).join(' · ');
+
+const fmtScore = (s, u) => u === 'с' ? s.toFixed(1) : String(Math.round(s));
+function bestOf(list, better) { if (!list.length) return null; return better === 'low' ? Math.min(...list.map(x => x.s)) : Math.max(...list.map(x => x.s)); }
+
+/* ===================================================================
+   Views
+   =================================================================== */
+let cur = null;
+function shell(active) {
+  root.innerHTML = '';
+  const nav = USER ? h('nav', { class: 'tb-nav' },
+    h('a', { class: 'tb-link', href: '#', 'aria-current': active === 'home' ? 'page' : null }, 'Упражнения'),
+    h('a', { class: 'tb-link', href: '#stats', 'aria-current': active === 'stats' ? 'page' : null }, 'Мои результаты'),
+    h('div', { class: 'who' }, h('b', { class: 'who-name', title: USER.name }, USER.name), h('button', { onclick: () => { Auth.logout(); location.hash = ''; route(); } }, 'Выйти'))) : null;
+  root.append(h('div', { class: 'topbar' }, h('div', { class: 'topbar-in' }, h('a', { class: 'brand', href: '#' }, h('b', {}, '✈'), h('span', {}, ' ПИЛОТ·ТРЕНАЖЁР')), nav)));
+  const page = h('main', { class: 'wrap' }); root.append(page); return page;
+}
+function renderLogin() {
+  root.innerHTML = '';
+  root.append(h('div', { class: 'topbar' }, h('div', { class: 'topbar-in' }, h('span', { class: 'brand' }, h('b', {}, '✈'), ' ПИЛОТ·ТРЕНАЖЁР'))));
+  const nameIn = h('input', { id: 'l-name', autocomplete: 'username', maxlength: '30', placeholder: 'Например, Барыс', autocapitalize: 'words', spellcheck: 'false' });
+  const pwIn = h('input', { id: 'l-pw', type: 'password', autocomplete: 'current-password', placeholder: 'Не короче 4 символов' });
+  const msg = h('div', { class: 'login-msg' }); const go = h('button', { class: 'btn primary big', type: 'submit' }, 'Войти');
+  const upd = () => { const ex = Auth.exists(nameIn.value); go.textContent = !normName(nameIn.value) || ex ? 'Войти' : 'Создать профиль и войти'; pwIn.autocomplete = ex ? 'current-password' : 'new-password'; if (!msg.classList.contains('err')) { msg.className = 'login-msg info'; msg.textContent = normName(nameIn.value).length >= 2 && !ex ? 'Такого имени ещё нет — будет создан новый профиль. Запомните пароль.' : ''; } };
+  nameIn.addEventListener('input', () => { msg.className = 'login-msg'; upd(); });
+  pwIn.addEventListener('input', () => { if (msg.classList.contains('err')) { msg.className = 'login-msg'; upd(); } });
+  const form = h('form', { class: 'panel login-card' },
+    h('div', { class: 'eyebrow' }, 'Ab initio · подготовка к отбору'),
+    h('h1', {}, 'Тренажёр отбора пилотов'),
+    h('p', {}, `${TESTS.length} упражнений: таблицы Горбова и Шульте, память, реакция, слалом, приборы, радар, счёт, физика и английский. Войдите один раз — все результаты будут копиться в вашем профиле с датами.`),
+    h('div', { class: 'field' }, h('label', { for: 'l-name' }, 'Имя'), nameIn),
+    h('div', { class: 'field' }, h('label', { for: 'l-pw' }, 'Пароль'), pwIn),
+    msg, go,
+    (() => { const us = Object.values(Auth.users()); return us.length ? h('div', { class: 'field' }, h('label', {}, 'Профили на этом устройстве'), h('div', { class: 'users-list' }, us.map(u => h('button', { type: 'button', onclick: () => { nameIn.value = u.name; upd(); pwIn.focus(); } }, u.name)))) : null; })(),
+    h('p', { class: 'small' }, 'Профиль и результаты хранятся в этом браузере. Вы останетесь в системе, пока не нажмёте «Выйти». Чтобы перенести результаты на другое устройство, используйте экспорт и импорт на странице «Мои результаты».'));
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); go.disabled = true; msg.className = 'login-msg'; msg.textContent = 'Проверяю…';
+    let r; try { r = await Auth.enter(nameIn.value, pwIn.value); } catch (err) { r = { err: 'Не получилось: ' + err.message }; }
+    go.disabled = false;
+    if (r.err) { msg.className = 'login-msg err'; msg.textContent = r.err; return; }
+    route();
+  });
+  root.append(h('main', { class: 'login' }, form));
+  upd(); nameIn.focus();
+}
+function renderHome() {
+  const page = shell('home');
+  let attempts = 0, today = 0; const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
+  TESTS.forEach(t => { const hs = loadHist(t.id); attempts += hs.length; today += hs.filter(x => x.t >= dayStart.getTime()).length; });
+  page.append(h('header', { class: 'hero' },
+    h('div', { class: 'eyebrow' }, 'Ab initio · подготовка к отбору'),
+    h('h1', {}, 'Тренажёр отбора пилотов'),
+    h('p', {}, `${TESTS.length} упражнений того же типа, что на компьютерном тестировании и у психолога: красно-синяя таблица, память на диспетчерские данные, слалом, реакция, приборы, радар, счёт, ориентация, физика и английский. Работает на компьютере и на телефоне.`),
+    h('div', { class: 'hero-stats' }, h('span', {}, 'Упражнений ', h('b', {}, String(TESTS.length))), h('span', {}, 'Попыток всего ', h('b', {}, String(attempts))), h('span', {}, 'Сегодня ', h('b', {}, String(today))), h('a', { href: '#stats' }, 'Все результаты по датам →'))));
+  for (const [cid, cname, cdesc] of CATS) {
+    const list = TESTS.filter(t => t.cat === cid);
+    const cards = h('div', { class: 'cards' });
+    for (const t of list) {
+      const hs = loadHist(t.id); const lastRec = hs[hs.length - 1];
+      let meta;
+      if (lastRec) {
+        const same = hs.filter(x => x.v === lastRec.v); const b = bestOf(same, t.better);
+        meta = h('div', { class: 'meta' }, h('span', {}, 'Рекорд ', h('b', {}, fmtScore(b, t.unit) + ' ' + t.unit), ' · ', String(hs.length), ' поп.'), sparkline(same.slice(-12).map(x => x.s), t.better));
+      } else meta = h('div', { class: 'meta' }, h('span', {}, `≈ ${t.mins} мин · ещё не проходили`));
+      cards.append(h('a', { class: 'card', href: '#' + t.id }, h('span', { class: 'chip' }, t.like), h('h3', {}, t.title), h('p', {}, t.short), meta));
+    }
+    page.append(h('section', { class: 'cat' }, h('div', { class: 'cat-head' }, h('h2', {}, cname), h('span', {}, cdesc)), cards));
+  }
+  page.append(h('section', { class: 'info' },
+    h('div', { class: 'panel' }, h('h2', {}, 'Что входит в отбор'),
+      h('ul', {},
+        h('li', {}, h('b', {}, 'COMPASS'), ' (EPST) — компьютерная батарея для кандидатов ab initio. По описаниям в открытых источниках в неё входят математика, физика, английский, память, Slalom (глаз — рука), Control (глаз — рука — нога), Orientation (пространственная ориентация) и Task Manager (многозадачность).'),
+        h('li', {}, 'Кандидаты Air Astana на форумах пишут, что после COMPASS бывает ещё тест ', h('b', {}, 'CogScreen'), ' на сенсорном экране.'),
+        h('li', {}, 'Бланковые методики — таблицы Горбова–Шульте, Шульте, корректурная проба — классика психологического обследования внимания.'),
+        h('li', {}, 'Финальный этап, по странице вакансий Air Astana: оценка на симуляторе, групповое упражнение и собеседование.')),
+      h('p', { class: 'src' }, 'Источники: ', h('a', { href: 'https://www.aviationfocus.aero/pilot-selection/compass/', target: '_blank', rel: 'noopener' }, 'aviationfocus.aero'), ', ', h('a', { href: 'https://www.pprune.org/7036930-post1100.html', target: '_blank', rel: 'noopener' }, 'PPRuNe'), ', ', h('a', { href: 'https://www.pprune.org/interviews-jobs-sponsorship/500124-air-astana-cogscreen-test.html', target: '_blank', rel: 'noopener' }, 'PPRuNe: Air Astana CogScreen'), ', ', h('a', { href: 'https://job.airastana.com/en/Home/Pilots', target: '_blank', rel: 'noopener' }, 'job.airastana.com'), '. Это неофициальный тренажёр: задания похожи по типу, но не копируют настоящий тест.')),
+    h('div', { class: 'panel' }, h('h2', {}, 'Как тренироваться'),
+      h('ul', {},
+        h('li', {}, 'Каждый день 20–30 минут: одна таблица, одна задача на память, одна на психомоторику и счёт.'),
+        h('li', {}, 'Сравнивайте себя с собой: рекорд и график на карточке считаются только по одинаковым настройкам.'),
+        h('li', {}, 'Сначала точность, потом скорость. На отборе ошибки обычно стоят дороже медлительности.'),
+        h('li', {}, 'Физика и английский здесь — только проверка базы. Для отбора готовьте их глубже по учебникам.'),
+        h('li', {}, 'Слалом, два прибора и многозадачность удобнее с мышью; на телефоне водите пальцем по полю — самолёт или шар повторяет движение, палец не закрывает цель.'),
+        h('li', {}, 'Перед реальным тестом высыпайтесь: недосып сильнее всего бьёт по реакции и многозадачности.')))));
+  page.append(h('div', { class: 'foot' }, h('a', { class: 'btn', href: '#stats' }, 'Мои результаты'), h('span', {}, `Профиль «${USER.name}». Результаты хранятся в этом браузере.`)));
+}
+
+/* ---------- dashboard ---------- */
+const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+const dayKey = ts => { const d = new Date(ts); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+const dayStartTs = ts => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const fmtDay = ts => { const d = new Date(ts); return `${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''}, ${WD[d.getDay()]}`; };
+const fmtDateShort = ts => { const d = new Date(ts); return `${d.getDate()}.${pad(d.getMonth() + 1, 2)}`; };
+const fmtTime = ts => { const d = new Date(ts); return pad(d.getHours(), 2) + ':' + pad(d.getMinutes(), 2); };
+const plural = (n, a, b, c) => { const m = n % 100, k = n % 10; return m >= 11 && m <= 14 ? c : k === 1 ? a : k >= 2 && k <= 4 ? b : c; };
+const fmtDur = s => s >= 3600 ? `${Math.floor(s / 3600)} ч ${Math.round(s % 3600 / 60)} мин` : `${Math.round(s / 60)} мин`;
+
+function allRecords() {
+  const out = [];
+  for (const t of TESTS) {
+    const hs = loadHist(t.id); const best = {};
+    for (const r of hs) {
+      const b = best[r.v]; const isBest = b !== undefined && (t.better === 'low' ? r.s < b : r.s > b);
+      if (b === undefined || isBest) best[r.v] = r.s;
+      out.push({ ...r, test: t, rec: isBest });
+    }
+  }
+  return out.sort((a, b) => b.t - a.t);
+}
+function lineChart(recs, t) {
+  const W = 320, H = 120, L = 34, R = 8, T = 10, B = 22;
+  // x = attempt number (several attempts a day stay readable); end labels show dates
+  const ys = recs.map(r => r.s);
+  const x0 = 0, x1 = Math.max(1, recs.length - 1);
+  let y0 = Math.min(...ys), y1 = Math.max(...ys); if (y1 - y0 < 1e-9) { y0 -= 1; y1 += 1; } const padY = (y1 - y0) * 0.12; y0 -= padY; y1 += padY;
+  const X = v => L + (v - x0) / (x1 - x0) * (W - L - R);
+  const Y = v => { let k = (v - y0) / (y1 - y0); if (t.better === 'low') k = 1 - k; return T + (1 - k) * (H - T - B); };
+  const ns = 'http://www.w3.org/2000/svg'; const el = (n, a) => { const e = document.createElementNS(ns, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${t.title}: график результатов, вверх — лучше` });
+  const yTop = t.better === 'low' ? y0 : y1, yBot = t.better === 'low' ? y1 : y0;
+  for (const [v, y] of [[yTop, T], [yBot, H - B]]) {
+    svg.append(el('line', { x1: L, x2: W - R, y1: y, y2: y, stroke: '#1d2b35', 'stroke-width': 1 }));
+    const tx = el('text', { x: L - 6, y: y + 4, 'text-anchor': 'end', fill: '#8fa3ad', 'font-size': 10, 'font-family': 'B612 Mono, monospace' }); tx.textContent = fmtScore(v, t.unit); svg.append(tx);
+  }
+  for (const [v, anchor] of [[recs[0].t, 'start'], [recs[recs.length - 1].t, 'end']]) { const tx = el('text', { x: anchor === 'start' ? L : W - R, y: H - 6, 'text-anchor': anchor, fill: '#8fa3ad', 'font-size': 10, 'font-family': 'IBM Plex Sans, sans-serif' }); tx.textContent = fmtDateShort(v); svg.append(tx); }
+  const pts = recs.map((r, i) => [X(i), Y(r.s)]);
+  svg.append(el('polyline', { points: pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' '), fill: 'none', stroke: 'var(--cyan)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+  if (pts.length <= 40) pts.forEach(p => svg.append(el('circle', { cx: p[0], cy: p[1], r: 2.6, fill: 'var(--cyan)', stroke: 'var(--panel)', 'stroke-width': 1.5 })));
+  const cross = el('line', { y1: T, y2: H - B, stroke: '#45606e', 'stroke-width': 1, visibility: 'hidden' });
+  const dot = el('circle', { r: 4.5, fill: 'var(--green)', stroke: 'var(--panel)', 'stroke-width': 2, visibility: 'hidden' });
+  svg.append(cross, dot);
+  const wrap = h('div', { class: 'chart' }, svg); const tip = h('div', { class: 'ctip', hidden: true }); wrap.append(tip);
+  const showAt = e => {
+    const r = svg.getBoundingClientRect(); const mx = (e.clientX - r.left) / r.width * W;
+    let bi = 0, bd = Infinity; pts.forEach((p, i) => { const d = Math.abs(p[0] - mx); if (d < bd) { bd = d; bi = i; } });
+    const p = pts[bi], rec = recs[bi];
+    cross.setAttribute('x1', p[0]); cross.setAttribute('x2', p[0]); cross.setAttribute('visibility', 'visible');
+    dot.setAttribute('cx', p[0]); dot.setAttribute('cy', p[1]); dot.setAttribute('visibility', 'visible');
+    tip.innerHTML = ''; tip.append(h('b', {}, fmtScore(rec.s, t.unit) + ' ' + t.unit), ' · ' + fmtDay(rec.t) + ', ' + fmtTime(rec.t));
+    tip.hidden = false; tip.style.left = clamp(p[0] / W * r.width, 70, r.width - 70) + 'px'; tip.style.top = (p[1] / H * r.height) + 'px';
+  };
+  const hide = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); };
+  svg.addEventListener('pointermove', showAt); svg.addEventListener('pointerdown', showAt); svg.addEventListener('pointerleave', hide);
+  return wrap;
+}
+const HEAT = ['#16222b', '#0e4a55', '#127a8c', '#27aec2', '#7fe6f2'];
+function renderStats() {
+  const page = shell('stats');
+  const recs = allRecords();
+  page.append(h('header', { class: 'dash-head' }, h('div', { class: 'eyebrow' }, 'Профиль'), h('h1', {}, `Результаты: ${USER.name}`)));
+  if (!recs.length) {
+    page.append(h('div', { class: 'panel empty' }, h('p', {}, 'Здесь появятся все ваши попытки по датам, графики прогресса и календарь занятий.'), h('a', { class: 'btn primary', href: '#' }, 'Перейти к упражнениям')));
+    page.append(toolsSection()); return;
+  }
+  const days = new Set(recs.map(r => dayKey(r.t)));
+  let streak = 0; { const d = new Date(); d.setHours(12, 0, 0, 0); if (!days.has(dayKey(d.getTime()))) d.setDate(d.getDate() - 1); while (days.has(dayKey(d.getTime()))) { streak++; d.setDate(d.getDate() - 1); } }
+  const secs = recs.reduce((s, r) => s + (r.d || r.test.mins * 60), 0);
+  const tried = new Set(recs.map(r => r.test.id)).size;
+  const week = recs.filter(r => r.t >= Date.now() - 7 * 864e5).length;
+  page.append(h('div', { class: 'kpis' },
+    h('div', { class: 'kpi' }, h('span', {}, 'Попыток всего'), h('b', {}, String(recs.length)), h('small', {}, `за 7 дней: ${week}`)),
+    h('div', { class: 'kpi' }, h('span', {}, 'Дней с тренировкой'), h('b', {}, String(days.size)), h('small', {}, `с ${fmtDay(recs[recs.length - 1].t).split(',')[0]}`)),
+    h('div', { class: 'kpi' }, h('span', {}, 'Серия подряд'), h('b', {}, String(streak)), h('small', {}, plural(streak, 'день', 'дня', 'дней'))),
+    h('div', { class: 'kpi' }, h('span', {}, 'Время тренировок'), h('b', {}, fmtDur(secs)), h('small', {}, 'примерно')),
+    h('div', { class: 'kpi' }, h('span', {}, 'Упражнений пройдено'), h('b', {}, String(tried)), h('small', {}, `из ${TESTS.length}`))));
+
+  // calendar heatmap: 18 weeks, Monday-first
+  const counts = {}; recs.forEach(r => { const k = dayKey(r.t); counts[k] = (counts[k] || 0) + 1; });
+  const today = new Date(); today.setHours(12, 0, 0, 0);
+  const start = new Date(today); start.setDate(start.getDate() - ((start.getDay() + 6) % 7) - 17 * 7);
+  const heat = h('div', { class: 'heat', role: 'img', 'aria-label': 'Календарь занятий за 18 недель' });
+  const heatInfo = h('div', { class: 'small', style: { marginTop: '6px', minHeight: '20px' } }, 'Коснитесь клетки, чтобы увидеть день.');
+  for (let d = new Date(start); d <= today || d.getDay() !== 1; d.setDate(d.getDate() + 1)) {
+    const ts = d.getTime(); const n = counts[dayKey(ts)] || 0; const future = ts > today.getTime();
+    const lvl = n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : n <= 9 ? 3 : 4;
+    const label = `${fmtDay(ts)}: ${n} ${plural(n, 'попытка', 'попытки', 'попыток')}`;
+    const cell = h('i', { class: future ? 'future' : null, title: future ? null : label, style: future ? null : { background: HEAT[lvl] } });
+    if (!future) cell.addEventListener('pointerdown', () => { heatInfo.textContent = label; });
+    heat.append(cell);
+    if (d.getDay() === 0 && d > today) break;
+  }
+  page.append(h('section', { class: 'dsec' }, h('h2', {}, 'Календарь занятий'),
+    h('div', { class: 'panel' }, h('div', { class: 'heat-wrap' }, heat), heatInfo,
+      h('div', { class: 'heat-legend' }, 'меньше', HEAT.map(c => h('i', { style: { background: c } })), 'больше'))));
+
+  // per-test progress
+  const charts = h('div', { class: 'tcharts' });
+  for (const t of TESTS) {
+    const hs = loadHist(t.id); if (!hs.length) continue;
+    const v = hs[hs.length - 1].v; const same = hs.filter(x => x.v === v);
+    const best = bestOf(same, t.better), lastS = same[same.length - 1].s;
+    let trend = null;
+    if (same.length >= 4) { const k = Math.min(3, Math.floor(same.length / 2)); const a = mean(same.slice(0, k).map(x => x.s)), b = mean(same.slice(-k).map(x => x.s)); if (Math.abs(a) > 1e-9) { const ch = (b - a) / Math.abs(a) * 100 * (t.better === 'low' ? -1 : 1); trend = Math.round(ch); } }
+    const vl = same[same.length - 1].vl;
+    charts.append(h('div', { class: 'tchart' },
+      h('div', { class: 'tchart-h' }, h('h3', {}, t.title), h('a', { href: '#' + t.id }, 'Пройти →')),
+      vl ? h('div', { class: 'vl' }, vl) : null,
+      h('div', { class: 'tchart-nums' }, h('span', {}, 'Попыток ', h('b', {}, String(same.length))), h('span', {}, 'Рекорд ', h('b', {}, `${fmtScore(best, t.unit)} ${t.unit}`)), h('span', {}, 'Последняя ', h('b', {}, `${fmtScore(lastS, t.unit)} ${t.unit}`)),
+        trend !== null ? h('span', {}, 'Прогресс ', h('b', { class: trend > 0 ? 'up' : trend < 0 ? 'down' : null }, (trend > 0 ? '+' : '') + trend + ' %')) : null),
+      same.length >= 2 ? lineChart(same.slice(-60), t) : h('div', { class: 'small' }, 'График появится после второй попытки с этими настройками.')));
+  }
+  page.append(h('section', { class: 'dsec' }, h('h2', {}, 'Прогресс по упражнениям'), h('p', { class: 'small', style: { margin: '-6px 0 12px' } }, 'График строится по последним настройкам упражнения. Вверх — лучше, даже для времени.'), charts));
+
+  // history by day
+  const sel = h('select', { 'aria-label': 'Фильтр по упражнению' }, h('option', { value: '' }, 'Все упражнения'), TESTS.filter(t => loadHist(t.id).length).map(t => h('option', { value: t.id }, t.title)));
+  const list = h('div', {}); let shownDays = 10;
+  const more = h('button', { class: 'btn', onclick: () => { shownDays += 10; draw(); } }, 'Показать ещё');
+  function draw() {
+    list.innerHTML = '';
+    const rs = sel.value ? recs.filter(r => r.test.id === sel.value) : recs;
+    const groups = []; let lastK = null;
+    for (const r of rs) { const k = dayKey(r.t); if (k !== lastK) { groups.push({ ts: r.t, items: [] }); lastK = k; } groups[groups.length - 1].items.push(r); }
+    groups.slice(0, shownDays).forEach(gp => {
+      list.append(h('div', { class: 'day' }, h('div', { class: 'day-h' }, cap(fmtDay(gp.ts)), h('span', {}, `${gp.items.length} ${plural(gp.items.length, 'попытка', 'попытки', 'попыток')}`)),
+        gp.items.map(r => h('div', { class: 'att' }, h('span', { class: 'tm' }, fmtTime(r.t)), h('span', { class: 'nm' }, r.test.title, r.vl ? h('small', {}, r.vl) : null), h('span', { class: 'sc' }, `${fmtScore(r.s, r.test.unit)} ${r.test.unit}`, r.rec ? h('em', {}, 'рекорд') : null)))));
+    });
+    more.hidden = groups.length <= shownDays;
+  }
+  sel.addEventListener('change', () => { shownDays = 10; draw(); });
+  page.append(h('section', { class: 'dsec' }, h('h2', {}, 'История по дням'), h('div', { class: 'panel' }, h('div', { class: 'filters' }, sel), list, h('div', { style: { marginTop: '12px' } }, more))));
+  draw();
+  page.append(toolsSection());
+}
+function toolsSection() {
+  const msg = h('div', { class: 'small', style: { minHeight: '20px' } });
+  const fileIn = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
+  const exp = h('button', { class: 'btn', onclick: () => {
+    const data = { app: 'pilot-trainer', v: 2, user: USER.name, exported: Date.now(), hist: {}, settings: {} };
+    TESTS.forEach(t => { const hs = loadHist(t.id); if (hs.length) data.hist[t.id] = hs; const s = Store.get('s_' + t.id); if (s) data.settings[t.id] = s; });
+    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' }); const url = URL.createObjectURL(blob);
+    const a = h('a', { href: url, download: `pilot-trainer-${USER.name.replace(/[^\wа-яё-]+/gi, '_')}-${new Date().toISOString().slice(0, 10)}.json` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+    msg.textContent = 'Файл сохранён. Откройте сайт на другом устройстве, войдите и нажмите «Импорт».';
+  } }, 'Экспорт в файл');
+  const imp = h('button', { class: 'btn', onclick: () => fileIn.click() }, 'Импорт из файла');
+  fileIn.addEventListener('change', async () => {
+    const f = fileIn.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text()); if (!data || data.app !== 'pilot-trainer' || !data.hist) throw new Error('это не файл тренажёра');
+      let added = 0;
+      for (const t of TESTS) {
+        const inc = Array.isArray(data.hist[t.id]) ? data.hist[t.id].filter(r => r && typeof r.t === 'number' && typeof r.s === 'number') : []; if (!inc.length) continue;
+        const have = loadHist(t.id); const seen = new Set(have.map(r => r.t + '|' + r.v));
+        inc.forEach(r => { if (!seen.has(r.t + '|' + r.v)) { have.push({ t: r.t, v: String(r.v || ''), s: r.s, d: r.d, vl: r.vl }); added++; } });
+        have.sort((a, b) => a.t - b.t); while (have.length > HIST_MAX) have.shift(); Store.set('h_' + t.id, have);
+        if (data.settings && data.settings[t.id] && !Store.get('s_' + t.id)) Store.set('s_' + t.id, data.settings[t.id]);
+      }
+      renderStats(); window.scrollTo(0, document.body.scrollHeight);
+      const m = document.getElementById('tools-msg'); if (m) m.textContent = `Импорт готов: добавлено ${added} ${plural(added, 'попытка', 'попытки', 'попыток')}.`;
+    } catch (err) { msg.textContent = 'Не удалось импортировать: ' + err.message; }
+    fileIn.value = '';
+  });
+  const resetBtn = h('button', { class: 'btn warn' }, 'Удалить все мои результаты'); let armed = false;
+  resetBtn.addEventListener('click', () => { if (!armed) { armed = true; resetBtn.textContent = 'Точно удалить? Нажмите ещё раз'; setTimeout(() => { armed = false; resetBtn.textContent = 'Удалить все мои результаты'; }, 4000); } else { Store.clearAll(); renderStats(); } });
+  msg.id = 'tools-msg';
+  return h('section', { class: 'dsec' }, h('h2', {}, 'Перенос и сброс'), h('div', { class: 'panel', style: { display: 'grid', gap: '12px' } },
+    h('p', { class: 'small', style: { margin: 0 } }, 'Результаты хранятся в этом браузере. Чтобы продолжить на телефоне или другом компьютере, сделайте экспорт и импортируйте файл там. Повторы при импорте не дублируются.'),
+    h('div', { class: 'tools' }, exp, imp, resetBtn, fileIn), msg));
+}
+
+function openTest(t) {
+  const c = makeCtx(); cur = c;
+  const saved = Store.get('s_' + t.id) || {};
+  const o = {}; (t.settings || []).forEach(s => { o[s.k] = saved[s.k] !== undefined ? saved[s.k] : s.def; if (!s.check && !s.opts.some(x => x[0] === o[s.k])) o[s.k] = s.def; });
+  const page = shell('test');
+  const intro = h('div', { class: 'panel' }); const stage = h('div', { class: 'stage' }); const result = h('div', { class: 'panel result' });
+  stage.hidden = true; result.hidden = true;
+  page.append(h('a', { href: '#', class: 'back' }, '← Все упражнения'), h('header', { class: 'test-head' }, h('div', { class: 'eyebrow' }, t.like), h('h1', {}, t.title)), intro, stage, result);
+  let tBegin = 0;
+
+  intro.append(h('div', { class: 'howto', html: t.intro }));
+  if (t.settings && t.settings.length) {
+    const box = h('div', { class: 'settings' });
+    for (const s of t.settings) {
+      if (s.check) {
+        const id = `opt-${t.id}-${s.k}`; const cb = h('input', { type: 'checkbox', id }); cb.checked = !!o[s.k];
+        cb.addEventListener('change', () => { o[s.k] = cb.checked; });
+        box.append(h('label', { class: 'chk', for: id }, cb, h('span', {}, s.label)));
+      } else {
+        const seg = h('div', { class: 'seg', role: 'group', 'aria-label': s.label });
+        const btns = s.opts.map(([v, l]) => { const b = h('button', { type: 'button', 'aria-pressed': String(o[s.k] === v) }, l); b.addEventListener('click', () => { o[s.k] = v; btns.forEach((x, i) => x.setAttribute('aria-pressed', String(s.opts[i][0] === v))); }); return b; });
+        seg.append(...btns); box.append(h('div', {}, h('div', { class: 'set-label' }, s.label), seg));
+      }
+    }
+    intro.append(box);
+  }
+  intro.append(h('div', { class: 'actions' }, h('button', { class: 'btn primary big', onclick: begin }, 'Начать'), t.keys ? h('span', { class: 'keys-note' }, t.keys) : null));
+
+  function begin() {
+    Store.set('s_' + t.id, o); c.clear();
+    intro.hidden = true; result.hidden = true; stage.hidden = false;
+    document.body.classList.add('playing');
+    if (window.innerWidth <= 760) window.scrollTo(0, 0); else page.querySelector('.test-head').scrollIntoView({ block: 'start' });
+    countdown(stage, c, () => { stage.innerHTML = ''; tBegin = performance.now(); t.run(stage, { ...o }, c, finish); });
+  }
+  function finish(r) {
+    c.clear(); stage.hidden = true; stage.innerHTML = ''; document.body.classList.remove('playing');
+    if (!r) { intro.hidden = false; return; }
+    const variant = t.variant ? t.variant(o) : '';
+    const same = loadHist(t.id).filter(x => x.v === variant);
+    const prev = bestOf(same, t.better);
+    const isBest = prev === null || (t.better === 'low' ? r.score < prev : r.score > prev);
+    saveHist(t.id, { t: Date.now(), v: variant, s: Math.round(r.score * 100) / 100, d: Math.round((performance.now() - tBegin) / 1000), vl: vlabel(t, o) });
+    window.scrollTo(0, 0);
+    const hist = loadHist(t.id).filter(x => x.v === variant).slice(-20);
+    result.innerHTML = '';
+    result.append(...[
+      h('div', { class: 'set-label' }, 'Результат'),
+      h('div', { class: 'score-row' },
+        h('div', { class: 'score-big' }, fmtScore(r.score, t.unit), h('small', {}, t.unit)),
+        isBest && prev !== null ? h('span', { class: 'rec' }, 'Новый рекорд') : null,
+        prev !== null ? h('span', { class: 'prev' }, `Прошлый рекорд: ${fmtScore(prev, t.unit)} ${t.unit}`) : h('span', { class: 'prev' }, 'Первая попытка с этими настройками')),
+      h('dl', { class: 'lines' }, r.lines.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, String(v))))),
+      r.note ? h('p', { class: 'note' }, r.note) : null,
+      hist.length >= 2 ? h('div', { class: 'hist-chart' }, h('div', { class: 'set-label' }, `Последние ${hist.length} попыток (вверх — лучше)`), sparkline(hist.map(x => x.s), t.better, 260, 54)) : null,
+      h('div', { class: 'actions' }, h('button', { class: 'btn primary big', onclick: begin }, 'Ещё раз'), h('button', { class: 'btn', onclick: () => { result.hidden = true; intro.hidden = false; } }, 'Изменить настройки'), h('a', { class: 'btn', href: '#stats' }, 'Мои результаты'), h('a', { class: 'btn', href: '#' }, 'Все упражнения'))].filter(Boolean));
+    result.hidden = false;
+  }
+}
+
+function route() {
+  if (cur) { cur.destroy(); cur = null; }
+  document.body.classList.remove('playing');
+  window.scrollTo(0, 0);
+  if (!USER) return renderLogin();
+  const id = location.hash.slice(1);
+  const t = TESTS.find(x => x.id === id);
+  if (t) openTest(t); else if (id === 'stats') renderStats(); else renderHome();
+}
+window.addEventListener('hashchange', route);
+Auth.restore();
+route();
+})();
+</script>
+</body>
+</html>
